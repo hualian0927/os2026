@@ -1,0 +1,8 @@
+$ /private/tmp/lab5-member-b-tools/zig-macos-aarch64-0.13.0/zig cc -target riscv64-freestanding -mcpu=generic_rv64+m+a+f+d+c -mcmodel=medany -ffreestanding -nostdinc -fno-builtin -std=gnu99 -Wall -Wno-unused -g -O2 '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/libs' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/mm' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/driver' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/debug' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/trap' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/sync' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/process' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/schedule' -c '/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/process/proc.c' -o '/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/report/evidence/2026-11-30-module-two/run-pu0e5x3t/proc-O2.o'
+/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/process/proc.c:242:5: warning: switch condition has boolean value [-Wswitch-bool]
+  242 |     static_assert(MAX_PID > MAX_PROCESS);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/debug/assert.h:24:5: note: expanded from macro 'static_assert'
+   24 |     switch (x) { case 0: case (x): ; }
+      |     ^       ~
+1 warning generated.

@@ -1,0 +1,3 @@
+$ /var/folders/qh/sx1p3kjj2knf35y8rhrlqqdw0000gn/T/lab5-module-two-17e6fae7/check-O2 sret
+PASS alloc_proc initialization and kernel_thread frame/flags
+PASS kernel_execve hands canonical U frame to forkrets (sret simulated)

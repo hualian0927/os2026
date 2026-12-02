@@ -1,0 +1,8 @@
+$ /var/folders/qh/sx1p3kjj2knf35y8rhrlqqdw0000gn/T/lab5-module-two-2opf7vj0/check-O2
+PASS alloc_proc initialization and kernel_thread frame/flags
+PASS wait specific/any child, siblings, invalid copy, sleep/wake/reap
+PASS ELF bytes/BSS/permissions/stack/trapframe and every allocation rollback
+PASS separate writable data segment and overlap rejection
+PASS malformed ELF bounds, entry, machine and flag rejection
+PASS exec replacement, zero-length name, truncation, invalid/OOM preservation
+MODULE_TWO_HOST_PASS

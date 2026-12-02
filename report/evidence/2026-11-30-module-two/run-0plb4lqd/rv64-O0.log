@@ -1,0 +1,32 @@
+$ /private/tmp/lab5-member-b-tools/zig-macos-aarch64-0.13.0/zig cc -target riscv64-freestanding -march=rv64gc -mcmodel=medany -ffreestanding -nostdinc -fno-builtin -std=gnu99 -Wall -Wno-unused -g -O0 '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/libs' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/mm' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/driver' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/debug' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/trap' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/sync' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/process' '-I/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/schedule' -c '/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/code/kern/process/proc.c' -o '/Users/edwin/2026-FALL/Operating Systems/os2026-lab5/report/evidence/2026-11-30-module-two/run-0plb4lqd/proc-O0.o'
+info: available CPUs for architecture 'riscv64':
+ baseline_rv32
+ baseline_rv64
+ generic
+ generic_rv32
+ generic_rv64
+ rocket
+ rocket_rv32
+ rocket_rv64
+ sifive_7_series
+ sifive_e20
+ sifive_e21
+ sifive_e24
+ sifive_e31
+ sifive_e34
+ sifive_e76
+ sifive_p450
+ sifive_p670
+ sifive_s21
+ sifive_s51
+ sifive_s54
+ sifive_s76
+ sifive_u54
+ sifive_u74
+ sifive_x280
+ syntacore_scr1_base
+ syntacore_scr1_max
+ veyron_v1
+ xiangshan_nanhu
+
+error: unknown CPU: 'rv64gc'

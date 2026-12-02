@@ -1,0 +1,8 @@
+$ /private/tmp/lab5-member-b-tools/zig-macos-aarch64-0.13.0/zig cc -target riscv64-freestanding -mcpu=generic_rv64+m+a+f+d+c -mcmodel=medany -ffreestanding -nostdinc -fno-builtin -std=gnu99 -Wall -Wno-unused -g -O2 -I/private/tmp/os2026-lab5-publish.ngw171/repo/code/libs -I/private/tmp/os2026-lab5-publish.ngw171/repo/code/kern/mm -I/private/tmp/os2026-lab5-publish.ngw171/repo/code/kern/driver -I/private/tmp/os2026-lab5-publish.ngw171/repo/code/kern/debug -I/private/tmp/os2026-lab5-publish.ngw171/repo/code/kern/trap -I/private/tmp/os2026-lab5-publish.ngw171/repo/code/kern/sync -I/private/tmp/os2026-lab5-publish.ngw171/repo/code/kern/process -I/private/tmp/os2026-lab5-publish.ngw171/repo/code/kern/schedule -c /private/tmp/os2026-lab5-publish.ngw171/repo/code/kern/process/proc.c -o /private/tmp/os2026-lab5-publish.ngw171/repo/report/evidence/2026-11-30-module-two/run-eqei6p3q/proc-O2.o
+/private/tmp/os2026-lab5-publish.ngw171/repo/code/kern/process/proc.c:242:5: warning: switch condition has boolean value [-Wswitch-bool]
+  242 |     static_assert(MAX_PID > MAX_PROCESS);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/private/tmp/os2026-lab5-publish.ngw171/repo/code/kern/debug/assert.h:24:5: note: expanded from macro 'static_assert'
+   24 |     switch (x) { case 0: case (x): ; }
+      |     ^       ~
+1 warning generated.

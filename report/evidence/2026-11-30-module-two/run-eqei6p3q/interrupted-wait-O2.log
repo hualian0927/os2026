@@ -1,0 +1,3 @@
+$ /var/folders/qh/sx1p3kjj2knf35y8rhrlqqdw0000gn/T/lab5-module-two-mea5l4f0/check-O2 killed
+PASS alloc_proc initialization and kernel_thread frame/flags
+PASS wait interrupted exit contract
