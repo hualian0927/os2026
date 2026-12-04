@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "proc_init": {
+      "body_start": "\n    int i;\n    //\u521d\u59cb\u5316\u7ba1\u7406\u7ed3\u6784\n    list_init(&proc_list);\n    for (i = 0; i < HASH_LIST_SIZE; i++)\n    {\n        list_init(ha",
+      "body_end": "failed.\\n\");\n    }\n    initproc = find_proc(pid);\n    set_proc_name(initproc, \"init\");\n\n    test_lab5_process_create();\n",
+      "correct_hook_order": true
+    },
+    "init_main": {
+      "body_start": "\n    test_lab5_syscall();\n    test_lab5_process_control();\n\n    size_t free_pages_store = nr_free_pages();\n    int pid =",
+      "body_end": "    * also preserves the grading script's existing readline breakpoint. */\n    for (;;) {\n        kmonitor(NULL);\n    }\n",
+      "correct_hook_order": true
+    }
+  },
+  "test_c_matches_production_original": true
+}

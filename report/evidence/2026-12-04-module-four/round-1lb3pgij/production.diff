@@ -1,0 +1,106 @@
+--- /home/lhl/os2026-lab5/report/evidence/2026-12-04-module-four/round-1lb3pgij/proc-before.c	2026-12-04 10:19:30.219055857 +0800
++++ /home/lhl/os2026-lab5/code/kern/process/proc.c	2026-12-04 10:19:46.697229531 +0800
+@@ -755,7 +755,102 @@
+ }
+ 
+ 
+-//lab5 function4 YOUR CODE
++//lab5 function4 2412351
++int
++do_exit(int error_code)
++{
++    assert(current != NULL);
++    if (current == idleproc || current == initproc) {
++        panic("do_exit: idleproc/initproc cannot exit");
++    }
++    assert(current->parent != NULL && initproc != NULL);
++
++    /* Detach the active address space before its last reference can disappear.
++     * The boot root maps this kernel's code and the still-live kernel stack. */
++    struct mm_struct *mm = current->mm;
++    bool intr_flag;
++    local_intr_save(intr_flag);
++    current->mm = NULL;
++    current->pgdir = boot_pgdir_pa;
++    write_csr(satp, ((uint64_t)SATP_MODE_SV39 << 60) | (boot_pgdir_pa >> PGSHIFT));
++    flush_tlb();
++    local_intr_restore(intr_flag);
++    if (mm != NULL) {
++        lock_mm(mm);
++        assert(mm_count(mm) > 0);
++        int refs = mm_count_dec(mm);
++        unlock_mm(mm);
++        if (refs == 0) {
++            exit_mmap(mm);
++            put_pgdir(mm);
++            mm_destroy(mm);
++        }
++    }
++
++    /* Publish exit and repair the family tree atomically on this hart. Keep
++     * the PCB, PID/hash/list membership and kernel stack until do_wait reaps. */
++    local_intr_save(intr_flag);
++    current->exit_code = error_code;
++    current->flags |= PF_EXITING;
++    current->wait_state = 0;
++    current->state = PROC_ZOMBIE;
++    struct proc_struct *parent = current->parent;
++    if (parent->state == PROC_SLEEPING && parent->wait_state == WT_CHILD) {
++        wakeup_proc(parent);
++    }
++    struct proc_struct *child;
++    while ((child = current->cptr) != NULL) {
++        current->cptr = child->optr;
++        if (child->optr != NULL) {
++            child->optr->yptr = NULL;
++        }
++        child->parent = initproc;
++        child->yptr = NULL;
++        child->optr = initproc->cptr;
++        if (child->optr != NULL) {
++            child->optr->yptr = child;
++        }
++        initproc->cptr = child;
++        if (child->state == PROC_ZOMBIE && initproc->state == PROC_SLEEPING &&
++            initproc->wait_state == WT_CHILD) {
++            wakeup_proc(initproc);
++        }
++    }
++    local_intr_restore(intr_flag);
++    schedule();
++    panic("do_exit: zombie process resumed");
++}
++
++int
++do_yield(void)
++{
++    current->need_resched = 1;
++    return 0;
++}
++
++int
++do_kill(int pid)
++{
++    bool intr_flag;
++    local_intr_save(intr_flag);
++    struct proc_struct *proc = find_proc(pid);
++    int ret;
++    if (proc == NULL || proc == idleproc || proc == initproc) {
++        ret = -E_INVAL;
++    }
++    else if (proc->state == PROC_ZOMBIE || (proc->flags & PF_EXITING)) {
++        ret = -E_KILLED;
++    }
++    else {
++        proc->flags |= PF_EXITING;
++        if (proc->state == PROC_SLEEPING && (proc->wait_state & WT_INTERRUPTED)) {
++            wakeup_proc(proc);
++        }
++        ret = 0;
++    }
++    local_intr_restore(intr_flag);
++    return ret;
++}
+ 
+ 
+ #define __KERNEL_EXECVE(name, binary, size) ({           \

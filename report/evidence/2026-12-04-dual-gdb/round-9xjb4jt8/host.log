@@ -1,0 +1,300 @@
+GNU gdb (Ubuntu 15.0.50.20240403-0ubuntu1) 15.0.50.20240403-git
+Copyright (C) 2024 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+Type "show copying" and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
+Type "show configuration" for configuration details.
+For bug reporting instructions, please see:
+<https://www.gnu.org/software/gdb/bugs/>.
+Find the GDB manual and other documentation resources online at:
+    <http://www.gnu.org/software/gdb/documentation/>.
+
+For help, type "help".
+Type "apropos word" to search for commands related to "word"...
+Reading symbols from /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/build/riscv64-softmmu/qemu-system-riscv64...
+(gdb) set pagination off
+(gdb) set confirm off
+(gdb) set width 0
+(gdb) set style enabled off
+(gdb) set print thread-events off
+(gdb) set debuginfod enabled off
+(gdb) info line helper_sret
+Line 75 of "/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c" starts at address 0x3c1285 <helper_sret> and ends at 0x3c1299 <helper_sret+20>.
+(gdb) list helper_sret
+70	}
+71	
+72	#ifndef CONFIG_USER_ONLY
+73	
+74	target_ulong helper_sret(CPURISCVState *env, target_ulong cpu_pc_deb)
+75	{
+76	    if (!(env->priv >= PRV_S)) {
+77	        riscv_raise_exception(env, RISCV_EXCP_ILLEGAL_INST, GETPC());
+78	    }
+79	
+(gdb) run
+Starting program: /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/build/riscv64-softmmu/qemu-system-riscv64 -machine virt -m 128M -smp 1 -nographic -bios default -kernel /home/lhl/os2026-lab5/code/bin/ucore.img -monitor none -serial file:/home/lhl/os2026-lab5/report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/qemu-console.log -S -gdb tcp:127.0.0.1:57123
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libglib-2.0.so.0
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+^C
+Thread 1 "qemu-system-ris" received signal SIGINT, Interrupt.
+0x00007ffff7b1bc90 in __GI_ppoll (fds=0x555556501c80, nfds=6, timeout=<optimized out>, sigmask=0x0) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+warning: 42	../sysdeps/unix/sysv/linux/ppoll.c: No such file or directory
+(gdb) break trans_ecall if ctx->base.pc_next == 0x800094
+Breakpoint 1 at 0x5555559128be: file /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/insn_trans/trans_privileged.inc.c, line 24.
+(gdb) break riscv_raise_exception if exception == 8 && env->pc == 0x800094
+Breakpoint 2 at 0x55555591503d: file /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c, line 31.
+(gdb) break riscv_cpu_do_interrupt if cs->exception_index == 8
+Breakpoint 3 at 0x555555916cca: file /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/cpu_helper.c, line 507.
+(gdb) continue
+Continuing.
+[Switching to Thread 0x7ffff50e36c0 (LWP 34125)]
+
+Thread 3 "qemu-system-ris" hit Breakpoint 1, trans_ecall (ctx=0x7ffff50e2810, a=0x7ffff50e2710) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/insn_trans/trans_privileged.inc.c:24
+24	    generate_exception(ctx, RISCV_EXCP_U_ECALL);
+(gdb) p/x ctx->base.pc_next
+$1 = 0x800094
+(gdb) bt 6
+#0  trans_ecall (ctx=0x7ffff50e2810, a=0x7ffff50e2710) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/insn_trans/trans_privileged.inc.c:24
+#1  0x000055555590c482 in decode_insn32 (ctx=0x7ffff50e2810, insn=115) at target/riscv/decode_insn32.inc.c:1614
+#2  0x0000555555914aca in decode_opc (ctx=0x7ffff50e2810) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/translate.c:746
+#3  0x0000555555914cd9 in riscv_tr_translate_insn (dcbase=0x7ffff50e2810, cpu=0x5555564b5630) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/translate.c:800
+#4  0x000055555588764e in translator_loop (ops=0x55555612b660 <riscv_tr_ops>, db=0x7ffff50e2810, cpu=0x5555564b5630, tb=0x7ffff50e4040 <code_gen_buffer+19>, max_insns=512) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/accel/tcg/translator.c:95
+#5  0x0000555555914e54 in gen_intermediate_code (cs=0x5555564b5630, tb=0x7ffff50e4040 <code_gen_buffer+19>, max_insns=512) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/translate.c:848
+(More stack frames follow...)
+(gdb) list
+19	 */
+20	
+21	static bool trans_ecall(DisasContext *ctx, arg_ecall *a)
+22	{
+23	    /* always generates U-level ECALL, fixed in do_interrupt handler */
+24	    generate_exception(ctx, RISCV_EXCP_U_ECALL);
+25	    exit_tb(ctx); /* no chaining */
+26	    ctx->base.is_jmp = DISAS_NORETURN;
+27	    return true;
+28	}
+(gdb) step
+generate_exception (ctx=0x7ffff50e2810, excp=8) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/translate.c:89
+89	    tcg_gen_movi_tl(cpu_pc, ctx->base.pc_next);
+(gdb) list
+84	    return ctx->misa & ext;
+85	}
+86	
+87	static void generate_exception(DisasContext *ctx, int excp)
+88	{
+89	    tcg_gen_movi_tl(cpu_pc, ctx->base.pc_next);
+90	    TCGv_i32 helper_tmp = tcg_const_i32(excp);
+91	    gen_helper_raise_exception(cpu_env, helper_tmp);
+92	    tcg_temp_free_i32(helper_tmp);
+93	    ctx->base.is_jmp = DISAS_NORETURN;
+(gdb) continue
+Continuing.
+
+Thread 3 "qemu-system-ris" hit Breakpoint 2, riscv_raise_exception (env=0x5555564be040, exception=8, pc=0) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c:31
+31	    CPUState *cs = env_cpu(env);
+(gdb) p env->priv
+$2 = 0
+(gdb) p/x env->pc
+$3 = 0x800094
+(gdb) p exception
+$4 = 8
+(gdb) bt 6
+#0  riscv_raise_exception (env=0x5555564be040, exception=8, pc=0) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c:31
+#1  0x00005555559150cb in helper_raise_exception (env=0x5555564be040, exception=8) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c:39
+#2  0x00007ffff50e4124 in code_gen_buffer ()
+#3  0x00005555558819d9 in cpu_tb_exec (cpu=0x5555564b5630, itb=0x7ffff50e4040 <code_gen_buffer+19>) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/accel/tcg/cpu-exec.c:173
+#4  0x000055555588281f in cpu_loop_exec_tb (cpu=0x5555564b5630, tb=0x7ffff50e4040 <code_gen_buffer+19>, last_tb=0x7ffff50e29c8, tb_exit=0x7ffff50e29c0) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/accel/tcg/cpu-exec.c:621
+#5  0x0000555555882b45 in cpu_exec (cpu=0x5555564b5630) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/accel/tcg/cpu-exec.c:732
+(More stack frames follow...)
+(gdb) list
+26	
+27	/* Exceptions processing helpers */
+28	void QEMU_NORETURN riscv_raise_exception(CPURISCVState *env,
+29	                                          uint32_t exception, uintptr_t pc)
+30	{
+31	    CPUState *cs = env_cpu(env);
+32	    qemu_log_mask(CPU_LOG_INT, "%s: %d\n", __func__, exception);
+33	    cs->exception_index = exception;
+34	    cpu_loop_exit_restore(cs, pc);
+35	}
+(gdb) continue
+Continuing.
+
+Thread 3 "qemu-system-ris" hit Breakpoint 3, riscv_cpu_do_interrupt (cs=0x5555564b5630) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/cpu_helper.c:507
+507	    RISCVCPU *cpu = RISCV_CPU(cs);
+(gdb) set $observed_env = &((RISCVCPU *)cs)->env
+(gdb) tbreak cpu_helper.c:552
+Temporary breakpoint 4 at 0x555555916e5d: file /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/cpu_helper.c, line 552.
+(gdb) continue
+Continuing.
+
+Thread 3 "qemu-system-ris" hit Temporary breakpoint 4, riscv_cpu_do_interrupt (cs=0x5555564b5630) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/cpu_helper.c:552
+552	    if (env->priv <= PRV_S &&
+(gdb) p async
+$5 = false
+(gdb) p cause
+$6 = 8
+(gdb) p/x deleg
+$7 = 0xb109
+(gdb) p $observed_env->priv
+$8 = 0
+(gdb) p/x $observed_env->medeleg
+$9 = 0xb109
+(gdb) p/x (($observed_env->medeleg >> 8) & 1)
+$10 = 0x1
+(gdb) p/x $observed_env->pc
+$11 = 0x800094
+(gdb) p/x $observed_env->stvec
+$12 = 0xffffffffc0200d6c
+(gdb) p/x $observed_env->mstatus
+$13 = 0x40002
+(gdb) bt 5
+#0  riscv_cpu_do_interrupt (cs=0x5555564b5630) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/cpu_helper.c:552
+#1  0x00005555558824fd in cpu_handle_exception (cpu=0x5555564b5630, ret=0x7ffff50e29bc) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/accel/tcg/cpu-exec.c:506
+#2  0x0000555555882b89 in cpu_exec (cpu=0x5555564b5630) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/accel/tcg/cpu-exec.c:712
+#3  0x0000555555834d7f in tcg_cpu_exec (cpu=0x5555564b5630) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/cpus.c:1435
+#4  0x0000555555835638 in qemu_tcg_cpu_thread_fn (arg=0x5555564b5630) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/cpus.c:1743
+(More stack frames follow...)
+(gdb) finish
+Run till exit from #0  riscv_cpu_do_interrupt (cs=0x5555564b5630) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/cpu_helper.c:552
+cpu_handle_exception (cpu=0x5555564b5630, ret=0x7ffff50e29bc) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/accel/tcg/cpu-exec.c:507
+507	            qemu_mutex_unlock_iothread();
+(gdb) p $observed_env->priv
+$14 = 1
+(gdb) p/x $observed_env->pc
+$15 = 0xffffffffc0200d6c
+(gdb) p/x $observed_env->sepc
+$16 = 0x800094
+(gdb) p/x $observed_env->scause
+$17 = 0x8
+(gdb) p/x $observed_env->mstatus
+$18 = 0x40020
+(gdb) disable breakpoints
+(gdb) continue
+Continuing.
+^C
+Thread 1 "qemu-system-ris" received signal SIGINT, Interrupt.
+[Switching to Thread 0x7ffff7c634c0 (LWP 34120)]
+0x00007ffff7b1bc90 in __GI_ppoll (fds=0x555556501c80, nfds=6, timeout=<optimized out>, sigmask=0x0) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+warning: 42	../sysdeps/unix/sysv/linux/ppoll.c: No such file or directory
+(gdb) break trans_sret if ctx->base.pc_next == 0xffffffffc0200e36
+Breakpoint 5 at 0x55555591295b: file /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/insn_trans/trans_privileged.inc.c, line 46.
+(gdb) break helper_sret if cpu_pc_deb == 0xffffffffc0200e36 && env->sepc == 0x800098
+Breakpoint 6 at 0x555555915299: file /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c, line 76.
+(gdb) continue
+Continuing.
+[Switching to Thread 0x7ffff50e36c0 (LWP 34125)]
+
+Thread 3 "qemu-system-ris" hit Breakpoint 5, trans_sret (ctx=0x7ffff50e2810, a=0x7ffff50e2710) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/insn_trans/trans_privileged.inc.c:46
+46	    tcg_gen_movi_tl(cpu_pc, ctx->base.pc_next);
+(gdb) p/x ctx->base.pc_next
+$19 = 0xffffffffc0200e36
+(gdb) bt 6
+#0  trans_sret (ctx=0x7ffff50e2810, a=0x7ffff50e2710) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/insn_trans/trans_privileged.inc.c:46
+#1  0x000055555590c55a in decode_insn32 (ctx=0x7ffff50e2810, insn=270532723) at target/riscv/decode_insn32.inc.c:1638
+#2  0x0000555555914aca in decode_opc (ctx=0x7ffff50e2810) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/translate.c:746
+#3  0x0000555555914cd9 in riscv_tr_translate_insn (dcbase=0x7ffff50e2810, cpu=0x5555564b5630) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/translate.c:800
+#4  0x000055555588764e in translator_loop (ops=0x55555612b660 <riscv_tr_ops>, db=0x7ffff50e2810, cpu=0x5555564b5630, tb=0x7ffff50e4040 <code_gen_buffer+19>, max_insns=512) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/accel/tcg/translator.c:95
+#5  0x0000555555914e54 in gen_intermediate_code (cs=0x5555564b5630, tb=0x7ffff50e4040 <code_gen_buffer+19>, max_insns=512) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/translate.c:848
+(More stack frames follow...)
+(gdb) list
+41	}
+42	
+43	static bool trans_sret(DisasContext *ctx, arg_sret *a)
+44	{
+45	#ifndef CONFIG_USER_ONLY
+46	    tcg_gen_movi_tl(cpu_pc, ctx->base.pc_next);
+47	
+48	    if (has_ext(ctx, RVS)) {
+49	        gen_helper_sret(cpu_pc, cpu_env, cpu_pc);
+50	        exit_tb(ctx); /* no chaining */
+(gdb) continue
+Continuing.
+
+Thread 3 "qemu-system-ris" hit Breakpoint 6, helper_sret (env=0x5555564be040, cpu_pc_deb=18446744072637910582) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c:76
+76	    if (!(env->priv >= PRV_S)) {
+(gdb) set $return_env = env
+(gdb) p env->priv
+$20 = 1
+(gdb) p/x env->sepc
+$21 = 0x800098
+(gdb) p/x env->mstatus
+$22 = 0x40020
+(gdb) p/x env->misa
+$23 = 0x800000000014112d
+(gdb) list
+71	
+72	#ifndef CONFIG_USER_ONLY
+73	
+74	target_ulong helper_sret(CPURISCVState *env, target_ulong cpu_pc_deb)
+75	{
+76	    if (!(env->priv >= PRV_S)) {
+77	        riscv_raise_exception(env, RISCV_EXCP_ILLEGAL_INST, GETPC());
+78	    }
+79	
+80	    target_ulong retpc = env->sepc;
+(gdb) bt 4
+#0  helper_sret (env=0x5555564be040, cpu_pc_deb=18446744072637910582) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c:76
+#1  0x00007ffff50e4122 in code_gen_buffer ()
+#2  0x00005555558819d9 in cpu_tb_exec (cpu=0x5555564b5630, itb=0x7ffff50e4040 <code_gen_buffer+19>) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/accel/tcg/cpu-exec.c:173
+#3  0x000055555588281f in cpu_loop_exec_tb (cpu=0x5555564b5630, tb=0x7ffff50e4040 <code_gen_buffer+19>, last_tb=0x7ffff50e29c8, tb_exit=0x7ffff50e29c0) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/accel/tcg/cpu-exec.c:621
+(More stack frames follow...)
+(gdb) tbreak op_helper.c:90
+Temporary breakpoint 7 at 0x55555591534c: file /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c, line 90.
+(gdb) continue
+Continuing.
+
+Thread 3 "qemu-system-ris" hit Temporary breakpoint 7, helper_sret (env=0x5555564be040, cpu_pc_deb=18446744072637910582) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c:90
+90	    target_ulong mstatus = env->mstatus;
+(gdb) next
+91	    target_ulong prev_priv = get_field(mstatus, MSTATUS_SPP);
+(gdb) next
+92	    mstatus = set_field(mstatus,
+(gdb) p/x retpc
+$24 = 0x800098
+(gdb) p prev_priv
+$25 = 0
+(gdb) p/x (env->mstatus & 0x400000)
+$26 = 0x0
+(gdb) p/x (env->misa & 4)
+$27 = 0x4
+(gdb) p/x mstatus
+$28 = 0x40020
+(gdb) list
+87	        riscv_raise_exception(env, RISCV_EXCP_ILLEGAL_INST, GETPC());
+88	    }
+89	
+90	    target_ulong mstatus = env->mstatus;
+91	    target_ulong prev_priv = get_field(mstatus, MSTATUS_SPP);
+92	    mstatus = set_field(mstatus,
+93	        env->priv_ver >= PRIV_VERSION_1_10_0 ?
+94	        MSTATUS_SIE : MSTATUS_UIE << prev_priv,
+95	        get_field(mstatus, MSTATUS_SPIE));
+96	    mstatus = set_field(mstatus, MSTATUS_SPIE, 0);
+(gdb) finish
+Run till exit from #0  helper_sret (env=0x5555564be040, cpu_pc_deb=18446744072637910582) at /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c:92
+0x00007ffff50e4122 in code_gen_buffer ()
+Value returned is $29 = 8388760
+(gdb) p $return_env->priv
+$30 = 0
+(gdb) p/x $return_env->mstatus
+$31 = 0x40002
+(gdb) p/x $return_env->pc
+$32 = 0xffffffffc0200e36
+(gdb) disable breakpoints
+(gdb) continue
+Continuing.
+^C
+Thread 1 "qemu-system-ris" received signal SIGINT, Interrupt.
+[Switching to Thread 0x7ffff7c634c0 (LWP 34120)]
+0x00007ffff7b1bc90 in __GI_ppoll (fds=0x555556501c80, nfds=6, timeout=<optimized out>, sigmask=0x0) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+warning: 42	../sysdeps/unix/sysv/linux/ppoll.c: No such file or directory
+(gdb) p $return_env->priv
+$33 = 0
+(gdb) p/x $return_env->pc
+$34 = 0x800098
+(gdb) p/x $return_env->mstatus
+$35 = 0x40002
+(gdb) 

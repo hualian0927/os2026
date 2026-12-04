@@ -17,7 +17,7 @@ struct proc_struct *current;
 static struct mm_struct mm;
 static struct vma_struct regions[2];
 static struct trapframe *expected_frame;
-static unsigned exit_calls, fork_calls, wait_calls, kill_calls, yield_calls, pgdir_calls;
+static unsigned exit_calls, fork_calls, wait_calls, kill_calls, yield_calls;
 static unsigned timer_phase, timer_schedules;
 uintptr_t kernel_resume_sp, final_status, final_sscratch;
 extern char user_binary_begin[], user_binary_end[];
@@ -60,7 +60,7 @@ int do_exit(int code) {
     check_args(1); assert(current->tf->gpr.a0 == SYS_exit);
     if (code == 0x600d) {
         assert(exit_calls == 16 && fork_calls == 16 && wait_calls == 32);
-        assert(kill_calls == 16 && yield_calls == 16 && pgdir_calls == 16);
+        assert(kill_calls == 16 && yield_calls == 16);
 #ifdef TEST_TIMER_SPIN
         /* The U probe spins after this return. Only a real timer interrupt
          * and the production trap's reschedule branch can end that spin. */
@@ -97,7 +97,7 @@ int do_yield(void) {
 int do_execve(const char *name, size_t len, unsigned char *binary, size_t size) {
     panic("No exec in the U fixture; tested by software forwarding fixture");
 }
-void print_pgdir(void) { check_args(0); pgdir_calls++; } /* Observation only. */
+/* sys_pgdir now calls the actual print_pgdir from pmm.c included above. */
 
 int kern_init(void) {
     extern char edata[], end[], boot_page_table_sv39[];

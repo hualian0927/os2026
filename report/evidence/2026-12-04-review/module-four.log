@@ -1,0 +1,5 @@
+Evidence: /home/lhl/os2026-lab5/report/evidence/2026-12-04-module-four/checks-d7_9oa6k
+PASS actual module four and allocators -O0
+PASS actual module four and allocators -O2
+PASS isolated protected-process guard 1
+PASS isolated protected-process guard 2

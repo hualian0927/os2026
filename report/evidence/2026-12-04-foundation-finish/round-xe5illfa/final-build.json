@@ -1,0 +1,8 @@
+{
+  "command": [
+    "make",
+    "-k",
+    "-j2"
+  ],
+  "returncode": 2
+}

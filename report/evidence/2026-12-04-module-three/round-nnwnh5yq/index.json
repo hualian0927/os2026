@@ -1,0 +1,48 @@
+{
+  "source_version": "a6a244050fd098d93f82d5d4f135c7a148b095ec0825eb6c55281457e4a76814",
+  "main_checks": "checks-m3bizwsj",
+  "exit_range_repro": "exit-checks-uifshy1k",
+  "original_exit_failures": [
+    "exit-before-0",
+    "exit-before-1"
+  ],
+  "original_exit_fix_checks": [
+    "exit-after-0",
+    "exit-after-1"
+  ],
+  "module_four_not_implemented": true,
+  "user_fork_not_tested": true,
+  "nonleaf_conflict_unchanged": true,
+  "original_injector_succeeded_in_private_copy": true,
+  "log_sha256": {
+    "round-nnwnh5yq/objects.log": "c80085be75aa401bd009409922256545ad7d95b4f6a79728f8d4fdb46e958b99",
+    "round-nnwnh5yq/full-build.log": "5013765bae0b00166836f2401474925e83374f2bcf521e86218dfd61798899de",
+    "round-nnwnh5yq/original-injector.log": "da04e1636e9c1d65099ad22c2bb6c281fb4c3835785c4567a675f45201ede806",
+    "round-nnwnh5yq/exit-after-0/console.log": "b49881e4c7435a557e0b1c29643ff24d60c545e298d45cfc55b2d42b59a35378",
+    "round-nnwnh5yq/exit-after-0/build.log": "4850ccbad7c91c1fa0989a30d715ab24aea4defc8e762f6fef527e1ccb381761",
+    "round-nnwnh5yq/exit-after-1/console.log": "811e8102b929cbd6999a7f5ae0b1dc3e31c0630add4c55c3261f650ad33f3753",
+    "round-nnwnh5yq/exit-after-1/build.log": "33ba399f7330fa79b8e280face3207e1f8032b7405aa2ec301344ea3ac9912f0",
+    "round-nnwnh5yq/exit-before-1/console.log": "99ce2c31b5894f59fc7dc8ecabc004cec7c4dd51f5ef78bf8dfb3500174f8208",
+    "round-nnwnh5yq/exit-before-1/build.log": "225e3a183888bbccb6720e96557b17737dbd9584f477243f84748e823f7fb11e",
+    "round-nnwnh5yq/exit-before-0/console.log": "45a9b62d2d13c13d4aa45cb90aed68e3f6412c77590eb054bce4745c5b85f882",
+    "round-nnwnh5yq/exit-before-0/build.log": "016022e2013dd50064d986f7c38ebb499384cd4862ef916d9ff173456c86159d",
+    "checks-m3bizwsj/hello-build.log": "1d2e33da13a8f629302f047604fced186eb217fbf9563f99d8d7dd32718f1361",
+    "checks-m3bizwsj/module-three-O0/console.log": "ab41b10f752d6b51df78e977396a09ac456dcc5708ce33498f133027e020b26a",
+    "checks-m3bizwsj/module-three-O0/build.log": "c264db18609b88e52f6c8b13fe6714a00637212eb43dc8af129fa7056cc9cc78",
+    "checks-m3bizwsj/module-three-O2/console.log": "ab41b10f752d6b51df78e977396a09ac456dcc5708ce33498f133027e020b26a",
+    "checks-m3bizwsj/module-three-O2/build.log": "8fde57cf50f0337c7c3cfbc456ca666140e7ffd440f15841b24ba4779b27a5a8",
+    "exit-checks-uifshy1k/0/console.log": "b49881e4c7435a557e0b1c29643ff24d60c545e298d45cfc55b2d42b59a35378",
+    "exit-checks-uifshy1k/0/build.log": "bb86c438698fcbf401b91862c122b6dfb3bfbc9504330eb798daa3ac99d83422",
+    "exit-checks-uifshy1k/1/console.log": "811e8102b929cbd6999a7f5ae0b1dc3e31c0630add4c55c3261f650ad33f3753",
+    "exit-checks-uifshy1k/1/build.log": "8c164f910856ca74dd107e9033d7241c471a19f8600ca92e8ee4fe1052ab6dea"
+  },
+  "test_sources": {
+    "check.c": "42d01823f820539cc9b193e3b0ff3065d444724a833e0dd120b286ab59fdeec7",
+    "README.md": "b89c53f46f4feb9886b838418e28556e0c7a849ce604f4c9dd4a6eee1ad23255",
+    "run_exit_range.py": "36e36dcc9d90938d37fec604fea66ae52afc8f24c4800df01433d8eccc0d56a0",
+    "exit_range_probe.c": "cacccf94716e905d5422eee72edb12c78fea50debc7d391a120fc536021936e3",
+    "pmm_driver.c": "cbfe74bf52f59556c4fb786acb4c25690433fa8b04d2f3d6b21bd9bc83a19ec5",
+    "run.py": "b8b69f45b90a503a05e0e37f9f3b6bffc0573b052f7f34635a79bbb935f08745"
+  },
+  "embedded_hello_sha256": "85737be36ba5ba9c5e0ac91eb43f5b032ccfdb85888d4582656d3658b6436ad5"
+}

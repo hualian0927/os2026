@@ -1,0 +1,25 @@
+{
+  "ecall": "0x800094",
+  "sret": "0xffffffffc0200e36",
+  "kernel_syscall": "0xffffffffc0205b1a",
+  "port": 42189,
+  "qemu": "/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/build/riscv64-softmmu/qemu-system-riscv64",
+  "qemu_source": "/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1",
+  "qemu_sha256": "89da691e6957a343f70652170ad17dd4a86877920beafae720757e5b0ad23b3d",
+  "kernel_sha256": "b62060f4024a0f7e08641342ab304b2800ffeeab87ae80f503638a855c43cd5e",
+  "image_sha256": "79de51b20084c276f446095ae82dfb9ee3dadabc7eb11b7a87834ba7a0d8e98c",
+  "user_elf_sha256": "85737be36ba5ba9c5e0ac91eb43f5b032ccfdb85888d4582656d3658b6436ad5",
+  "scope": "FORMAL real hello process on QEMU4; NOT default QEMU8 pass",
+  "error": "TIMEOUT(\"Timeout exceeded.\\n<pexpect.pty_spawn.spawn object at 0x7f85a71eecf0>\\ncommand: /usr/bin/gdb\\nargs: [b'/usr/bin/gdb', b'--args', b'/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/build/riscv64-softmmu/qemu-system-riscv64', b'-machine', b'virt', b'-m', b'128M', b'-smp', b'1', b'-nographic', b'-bios', b'default', b'-kernel', b'/home/lhl/os2026-lab5/code/bin/ucore.img', b'-monitor', b'none', b'-serial', b'file:/home/lhl/os2026-lab5/report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/qemu-console.log', b'-S', b'-gdb', b'tcp:127.0.0.1:42189']\\nbuffer (last 100 chars): 'ing.\\\\r\\\\n'\\nbefore (last 100 chars): 'continue\\\\r\\\\nContinuing.\\\\r\\\\n'\\nafter: <class 'pexpect.exceptions.TIMEOUT'>\\nmatch: None\\nmatch_index: None\\nexitstatus: None\\nflag_eof: False\\npid: 32723\\nchild_fd: 9\\nclosed: False\\ntimeout: 25\\ndelimiter: <class 'pexpect.exceptions.EOF'>\\nlogfile: None\\nlogfile_read: <__main__.Sink object at 0x7f85a71eeba0>\\nlogfile_send: None\\nmaxread: 2000\\nignorecase: False\\nsearchwindowsize: None\\ndelaybeforesend: 0.05\\ndelayafterclose: 0.1\\ndelayafterterminate: 0.1\\nsearcher: searcher_string:\\n    0: '(gdb) '\")",
+  "screenshots": [
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-second-attempt/images/dual-01-user-before-ecall.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-second-attempt/guest.log",
+      "raw_prefix_bytes": 2256,
+      "raw_prefix_sha256": "7048397601d3e5928bd37bbb413399540b154735d15aa4b1eda8ab8874b1383e",
+      "image_sha256": "3eb64ed2c0a7721a85266ca1ad267d483939bbe22c32a604a7749c75d666bc07",
+      "original_capture_path": "report/images/dual-01-user-before-ecall.png"
+    }
+  ]
+}

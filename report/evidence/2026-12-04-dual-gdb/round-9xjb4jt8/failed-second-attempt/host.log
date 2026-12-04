@@ -1,0 +1,52 @@
+GNU gdb (Ubuntu 15.0.50.20240403-0ubuntu1) 15.0.50.20240403-git
+Copyright (C) 2024 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+Type "show copying" and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
+Type "show configuration" for configuration details.
+For bug reporting instructions, please see:
+<https://www.gnu.org/software/gdb/bugs/>.
+Find the GDB manual and other documentation resources online at:
+    <http://www.gnu.org/software/gdb/documentation/>.
+
+For help, type "help".
+Type "apropos word" to search for commands related to "word"...
+Reading symbols from /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/build/riscv64-softmmu/qemu-system-riscv64...
+(gdb) set pagination off
+(gdb) set confirm off
+(gdb) set width 0
+(gdb) set style enabled off
+(gdb) set print thread-events off
+(gdb) set debuginfod enabled off
+(gdb) info line helper_sret
+Line 75 of "/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c" starts at address 0x3c1285 <helper_sret> and ends at 0x3c1299 <helper_sret+20>.
+(gdb) list helper_sret
+70	}
+71	
+72	#ifndef CONFIG_USER_ONLY
+73	
+74	target_ulong helper_sret(CPURISCVState *env, target_ulong cpu_pc_deb)
+75	{
+76	    if (!(env->priv >= PRV_S)) {
+77	        riscv_raise_exception(env, RISCV_EXCP_ILLEGAL_INST, GETPC());
+78	    }
+79	
+(gdb) run
+Starting program: /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/build/riscv64-softmmu/qemu-system-riscv64 -machine virt -m 128M -smp 1 -nographic -bios default -kernel /home/lhl/os2026-lab5/code/bin/ucore.img -monitor none -serial file:/home/lhl/os2026-lab5/report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/qemu-console.log -S -gdb tcp:127.0.0.1:42189
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libglib-2.0.so.0
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+^C
+Thread 1 "qemu-system-ris" received signal SIGINT, Interrupt.
+0x00007ffff7b1bc90 in __GI_ppoll (fds=0x555556501c80, nfds=6, timeout=<optimized out>, sigmask=0x0) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+warning: 42	../sysdeps/unix/sysv/linux/ppoll.c: No such file or directory
+(gdb) break trans_ecall if ctx->base.pc_next == 0x800094
+Breakpoint 1 at 0x5555559128be: file /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/insn_trans/trans_privileged.inc.c, line 24.
+(gdb) break riscv_raise_exception if exception == 8 && env->pc == 0x800094
+Breakpoint 2 at 0x55555591503d: file /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/op_helper.c, line 31.
+(gdb) break riscv_cpu_do_interrupt if cs->exception_index == 8
+Breakpoint 3 at 0x555555916cca: file /home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/target/riscv/cpu_helper.c, line 507.
+(gdb) continue
+Continuing.

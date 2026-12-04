@@ -1,0 +1,18 @@
+Evidence: /home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104
+Traceback (most recent call last):
+  File "/home/lhl/os2026-lab5/report/tests/module_one/run.py", line 99, in <module>
+    main()
+    ~~~~^^
+  File "/home/lhl/os2026-lab5/report/tests/module_one/run.py", line 44, in main
+    interface = foundation.build(run / ('interface' + opt), HERE / 'interface.c',
+        [*common, SOURCE / 'tools/test_lab5.c'], opt, defines=extra_flags)
+  File "/home/lhl/os2026-lab5/report/tests/foundation/run.py", line 28, in build
+    command(['riscv64-unknown-elf-ld','-m','elf64lriscv','-nostdlib','--gc-sections','-T',SOURCE/'tools/kernel.ld','-o',out/'kernel',*objs],out/'build.log')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lhl/os2026-lab5/report/tests/foundation/run.py", line 17, in command
+    return subprocess.run(argv,stdout=out,stderr=subprocess.STDOUT,env=ENV,timeout=timeout,check=True)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lhl/anaconda3/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['riscv64-unknown-elf-ld', '-m', 'elf64lriscv', '-nostdlib', '--gc-sections', '-T', '/home/lhl/os2026-lab5/code/tools/kernel.ld', '-o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/kernel', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/0.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/1.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/2.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/3.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/4.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/5.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/6.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/7.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/8.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/9.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/10.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/11.o', '/home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-d7bs_104/interface-O0/12.o']' returned non-zero exit status 1.

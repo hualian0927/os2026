@@ -1,0 +1,17 @@
+{
+  "mandatory_passed": true,
+  "qemu": "4.1.1 debug build",
+  "score": "130/130",
+  "grade_log": "/home/lhl/os2026-lab5/report/evidence/2026-12-04-cow-gate/round-tot5ql_6/grade-required-final.log",
+  "real_original_injector": true,
+  "grade_criteria_unchanged": true,
+  "mandatory_adaptations": [
+    "RV64 ELF/architecture for grading GDB",
+    "return empty SLOB backing pages",
+    "actual DIVW in legacy divzero test, expected output unchanged"
+  ],
+  "source_digest": "a8fbb6465c64c902f43a06b05a29a3996299d9f9ebb778d67010efba92e43ba8",
+  "default_qemu8_still_blocked": true,
+  "COW_in_baseline": false,
+  "head": "091714fca5d4db8aad260f50c8d43d364bdafb74"
+}

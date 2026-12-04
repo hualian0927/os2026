@@ -1,0 +1,20 @@
+--- production/pmm.c
++++ private/candidate_pmm.c
+@@ -251,7 +251,7 @@
+         set_page_ref(page, 1);
+         uintptr_t pa = page2pa(page);
+         memset(KADDR(pa), 0, PGSIZE);
+-        *pdep1 = pte_create(page2ppn(page), PTE_U | PTE_V);
++        *pdep1 = ptd_create(page2ppn(page));
+         new_pd = page;
+     }
+ 
+@@ -272,7 +272,7 @@
+         set_page_ref(page, 1);
+         uintptr_t pa = page2pa(page);
+         memset(KADDR(pa), 0, PGSIZE);
+-        *pdep0 = pte_create(page2ppn(page), PTE_U | PTE_V);
++        *pdep0 = ptd_create(page2ppn(page));
+     }
+     return &((pte_t *)KADDR(PDE_ADDR(*pdep0)))[PTX(la)];
+ }

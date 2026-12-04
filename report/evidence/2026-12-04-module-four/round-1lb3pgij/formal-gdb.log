@@ -1,0 +1,26 @@
+$ gdb-multiarch -q -nx -batch -ex 'file /home/lhl/os2026-lab5/code/bin/kernel' -ex 'set architecture riscv:rv64' -ex 'target remote 127.0.0.1:53921' -ex 'hbreak kern/mm/pmm.c:617' -ex continue -ex 'info registers pc stvec satp' -ex 'p/x boot_pgdir_va[0]' -ex 'hbreak *0xffffffffc0205fc8' -ex continue -ex 'x/i $pc' -ex 'info registers a5' -ex 'hbreak *0x80200000' -ex continue -ex 'info registers pc sepc scause stval stvec' -ex detach
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Hardware assisted breakpoint 1 at 0xffffffffc0203092: file kern/mm/pmm.c, line 617.
+
+Breakpoint 1, check_boot_pgdir () at kern/mm/pmm.c:617
+617	    strcpy((void *)0x100, str);
+pc             0xffffffffc0203092	0xffffffffc0203092 <pmm_init+1310>
+stvec          0x80200000	2149580800
+satp           0x800000000008020b	-9223372036854250997
+$1 = 0x20127811
+Hardware assisted breakpoint 2 at 0xffffffffc0205fc8: file libs/string.c, line 60.
+
+Breakpoint 2, 0xffffffffc0205fc8 in strcpy (dst=dst@entry=0x100 <error: Cannot access memory at address 0x100>, src=0xffffffffc0207679 "core: Hello world!!", src@entry=0xffffffffc0207678 "ucore: Hello world!!") at libs/string.c:60
+60	    while ((*p ++ = *src ++) != '\0')
+=> 0xffffffffc0205fc8 <strcpy+10>:	sb	a4,-1(a5)
+a5             0x101	257
+Hardware assisted breakpoint 3 at 0x80200000
+
+Breakpoint 3, 0x0000000080200000 in ?? ()
+pc             0x80200000	0x80200000
+sepc           0xffffffffc0205fc8	-1071620152
+scause         0xf	15
+stval          0x100	256
+stvec          0x80200000	2149580800
+[Inferior 1 (process 1) detached]

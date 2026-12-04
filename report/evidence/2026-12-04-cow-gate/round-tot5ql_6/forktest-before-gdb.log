@@ -1,0 +1,23 @@
+$ gdb-multiarch -q -nx -batch -ex 'file /home/lhl/os2026-lab5/report/evidence/2026-12-04-cow-gate/round-tot5ql_6/after-gdb-setup/bin/kernel' -ex 'set architecture riscv:rv64' -ex 'target remote 127.0.0.1:38203' -ex 'hbreak __panic' -ex continue -ex 'bt 4' -ex up -ex 'p free_pages_store' -ex 'p nr_process' -ex 'p '"'"'default_pmm.c'"'"'::free_area.nr_free' -ex 'p sizeof(slob_t)' -ex 'p/x slobfree' -ex 'p *slobfree' -ex 'p *slobfree->next' -ex 'p *slobfree->next->next' -ex 'p *slobfree->next->next->next' -ex detach
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Hardware assisted breakpoint 1 at 0xffffffffc0200442: file kern/debug/panic.c, line 15.
+
+Breakpoint 1, __panic (file=file@entry=0xffffffffc0207d98 "kern/process/proc.c", line=line@entry=927, fmt=fmt@entry=0xffffffffc0206b88 "assertion failed: %s") at kern/debug/panic.c:15
+15	    if (is_panic)
+#0  __panic (file=file@entry=0xffffffffc0207d98 "kern/process/proc.c", line=line@entry=927, fmt=fmt@entry=0xffffffffc0206b88 "assertion failed: %s") at kern/debug/panic.c:15
+#1  0xffffffffc02056ec in init_main (arg=<optimized out>) at kern/process/proc.c:927
+#2  0xffffffffc020421e in kernel_thread_entry () at kern/process/entry.S:5
+Backtrace stopped: frame did not save the PC
+#1  0xffffffffc02056ec in init_main (arg=<optimized out>) at kern/process/proc.c:927
+927	    assert(nr_free_pages() == free_pages_store);
+$1 = 31583
+$2 = 2
+$3 = 31581
+$4 = 16
+$5 = 0xffffffffc0298678
+$6 = {units = 1, next = 0xffffffffc049d240}
+$7 = {units = 476, next = 0xffffffffc05b6000}
+$8 = {units = 512, next = 0xffffffffc0298678 <arena>}
+$9 = {units = 1, next = 0xffffffffc049d240}
+[Inferior 1 (process 1) detached]

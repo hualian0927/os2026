@@ -1,0 +1,20 @@
+--- /home/lhl/os2026-lab5/code/kern/mm/pmm.c	2026-12-04 09:53:29.520035744 +0800
++++ /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/candidate-valid-nonleaf/kern/mm/pmm.c	2026-12-04 10:33:34.061843452 +0800
+@@ -251,7 +251,7 @@
+         set_page_ref(page, 1);
+         uintptr_t pa = page2pa(page);
+         memset(KADDR(pa), 0, PGSIZE);
+-        *pdep1 = pte_create(page2ppn(page), PTE_U | PTE_V);
++        *pdep1 = ptd_create(page2ppn(page));
+         new_pd = page;
+     }
+ 
+@@ -272,7 +272,7 @@
+         set_page_ref(page, 1);
+         uintptr_t pa = page2pa(page);
+         memset(KADDR(pa), 0, PGSIZE);
+-        *pdep0 = pte_create(page2ppn(page), PTE_U | PTE_V);
++        *pdep0 = ptd_create(page2ppn(page));
+     }
+     return &((pte_t *)KADDR(PDE_ADDR(*pdep0)))[PTX(la)];
+ }

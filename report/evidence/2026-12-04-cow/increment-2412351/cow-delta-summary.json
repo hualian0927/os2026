@@ -1,0 +1,23 @@
+{
+  "changed": [
+    "kern/mm/mmu.h",
+    "kern/mm/vmm.c",
+    "kern/mm/vmm.h",
+    "kern/process/proc.c",
+    "kern/trap/trap.c",
+    "user/cowtest.c"
+  ],
+  "unchanged": {
+    "kern/trap/trapentry.S": true,
+    "kern/trap/trap.h": true,
+    "kern/schedule/sched.c": true,
+    "kern/process/switch.S": true,
+    "kern/init/entry.S": true,
+    "tools/test_lab5.c": true,
+    "tools/inject.py": true,
+    "tools/grade.sh": true,
+    "kern/mm/pmm.c": true,
+    "kern/mm/kmalloc.c": true,
+    "user/divzero.c": true
+  }
+}

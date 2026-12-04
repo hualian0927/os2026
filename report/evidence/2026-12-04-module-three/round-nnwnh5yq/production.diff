@@ -1,0 +1,252 @@
+--- before/kern/mm/pmm.c
++++ after/kern/mm/pmm.c
+@@ -354,7 +354,6 @@
+         {
+             pd0 = page2kva(pde2page(pde1));
+             // try to free all page tables
+-            free_pd0 = 1;
+             do
+             {
+                 pde0 = pd0[PDX0(d0start)];
+@@ -376,10 +375,18 @@
+                         pd0[PDX0(d0start)] = 0;
+                     }
+                 }
+-                else
+-                    free_pd0 = 0;
+                 d0start += PTSIZE;
+             } while (d0start != 0 && d0start < d1start + PDSIZE && d0start < end);
++            /* lab5 function3 cleanup fix 2412351: an absent slot is not a
++             * live table, and entries outside this VMA may still be live.
++             * Inspect the entire middle table before releasing it. */
++            free_pd0 = 1;
++            for (int i = 0; i < NPDEENTRY; i++) {
++                if (pd0[i] & PTE_V) {
++                    free_pd0 = 0;
++                    break;
++                }
++            }
+             // free level 0 page directory only when all pde0s in it are already invalid
+             if (free_pd0)
+             {
+@@ -393,7 +400,53 @@
+ }
+ 
+ 
+-//lab5 function3 YOUR CODE 
++//lab5 function3 2412351
++/* Framework user mappings use 4 KiB leaves. Ordinary dup_mmap passes share=0.
++ * share=1 explicitly shares page frames with the same permissions: it is
++ * neither CLONE_VM (same mm) nor COW (write-protected private semantics).
++ * A failure leaves partial output owned by caller; existing leaves are never
++ * replaced. copy_mm destroys its whole new mm, including empty table pages. */
++int copy_range(pde_t *to, pde_t *from, uintptr_t start, uintptr_t end, bool share)
++{
++    assert(to != NULL && from != NULL && to != from);
++    assert(start % PGSIZE == 0 && end % PGSIZE == 0);
++    assert(USER_ACCESS(start, end));
++    while (start < end) {
++        pte_t *source = get_pte(from, start, 0);
++        if (source == NULL) {
++            uintptr_t next = ROUNDDOWN(start + PTSIZE, PTSIZE);
++            start = next < end ? next : end;
++            continue;
++        }
++        if (*source & PTE_V) {
++            pte_t *existing = get_pte(to, start, 0);
++            if (existing != NULL && (*existing & PTE_V)) {
++                return -E_INVAL;
++            }
++            struct Page *page = pte2page(*source);
++            struct Page *copy = page;
++            if (!share) {
++                copy = alloc_page();
++                if (copy == NULL) {
++                    return -E_NO_MEM;
++                }
++                memcpy(page2kva(copy), page2kva(page), PGSIZE);
++            }
++            /* A/D are access history, not permissions. Private copies must
++             * not inherit a claim of global translation or future COW bits. */
++            uint32_t perm = *source & (PTE_R | PTE_W | PTE_X | PTE_U);
++            int ret = page_insert(to, copy, start, perm);
++            if (ret != 0) {
++                if (!share) {
++                    free_page(copy);
++                }
++                return ret;
++            }
++        }
++        start += PGSIZE;
++    }
++    return 0;
++}
+ 
+ 
+ //lab4 请补充你在lab4中的代码
+--- before/kern/mm/vmm.c
++++ after/kern/mm/vmm.c
+@@ -202,7 +202,31 @@
+     return ret;
+ }
+ 
+-//lab5 function3 YOUR CODE 
++//lab5 function3 2412351
++/* Caller holds the source mm lock. Destination is a new, unpublished mm;
++ * on failure it owns all partial VMAs/mappings and must be destroyed by caller. */
++int dup_mmap(struct mm_struct *to, struct mm_struct *from)
++{
++    assert(to != NULL && from != NULL && to != from);
++    assert(to->pgdir != NULL && from->pgdir != NULL);
++    assert(mm_count(to) == 0 && list_empty(&to->mmap_list) && to->map_count == 0);
++    list_entry_t *le = &from->mmap_list;
++    while ((le = list_next(le)) != &from->mmap_list) {
++        struct vma_struct *source = le2vma(le, list_link);
++        struct vma_struct *copy = vma_create(source->vm_start, source->vm_end,
++                                            source->vm_flags);
++        if (copy == NULL) {
++            return -E_NO_MEM;
++        }
++        insert_vma_struct(to, copy);
++        int ret = copy_range(to->pgdir, from->pgdir, source->vm_start,
++                             source->vm_end, 0);
++        if (ret != 0) {
++            return ret;
++        }
++    }
++    return 0;
++}
+ 
+ 
+ 
+@@ -360,4 +384,4 @@
+         return 1;
+     }
+     return KERN_ACCESS(addr, addr + len);
+-}+}
+--- before/kern/process/proc.c
++++ after/kern/process/proc.c
+@@ -383,7 +383,49 @@
+     free_page(kva2page(mm->pgdir));
+ }
+ 
+-//lab5 function3 YOUR CODE update copy_mm
++//lab5 function3 2412351 update copy_mm
++static int
++copy_mm(uint32_t clone_flags, struct proc_struct *proc)
++{
++    struct mm_struct *old = current->mm;
++    assert(proc->mm == NULL);
++    if (old == NULL) {
++        return 0; /* Kernel thread: alloc_proc already selected boot_pgdir_pa. */
++    }
++    if (clone_flags & CLONE_VM) {
++        lock_mm(old);
++        mm_count_inc(old);
++        proc->mm = old;
++        proc->pgdir = PADDR(old->pgdir);
++        unlock_mm(old);
++        return 0;
++    }
++
++    struct mm_struct *mm = mm_create();
++    if (mm == NULL) {
++        return -E_NO_MEM;
++    }
++    int ret = setup_pgdir(mm);
++    if (ret != 0) {
++        mm_destroy(mm);
++        return ret;
++    }
++    lock_mm(old);
++    ret = dup_mmap(mm, old);
++    unlock_mm(old);
++    if (ret != 0) {
++        /* dup_mmap registers each VMA before copying its pages, so even a
++         * partially filled or empty new table is owned by this unpublished mm. */
++        exit_mmap(mm);
++        put_pgdir(mm);
++        mm_destroy(mm);
++        return ret;
++    }
++    mm_count_inc(mm);
++    proc->mm = mm;
++    proc->pgdir = PADDR(mm->pgdir);
++    return 0;
++}
+ 
+ 
+ 
+@@ -646,7 +688,71 @@
+ }
+ 
+ 
+-//lab5 function3 YOUR CODE
++//lab5 function3 2412351
++int
++do_fork(uint32_t clone_flags, uintptr_t stack, struct trapframe *tf)
++{
++    if (current == NULL || tf == NULL) {
++        return -E_INVAL;
++    }
++    bool intr_flag;
++    local_intr_save(intr_flag);
++    bool full = nr_process >= MAX_PROCESS;
++    local_intr_restore(intr_flag);
++    if (full) {
++        return -E_NO_FREE_PROC;
++    }
++
++    struct proc_struct *proc = alloc_proc();
++    if (proc == NULL) {
++        return -E_NO_MEM;
++    }
++    proc->parent = current;
++    memcpy(proc->name, current->name, sizeof(proc->name));
++    int ret = setup_kstack(proc);
++    if (ret != 0) {
++        goto failed_proc;
++    }
++    ret = copy_mm(clone_flags, proc);
++    if (ret != 0) {
++        goto failed_stack;
++    }
++    copy_thread(proc, stack, tf);
++
++    /* Publish only a complete child. Keep PID/hash/tree/count and runnable
++     * state consistent under the existing single-hart interrupt convention. */
++    local_intr_save(intr_flag);
++    if (nr_process >= MAX_PROCESS) {
++        local_intr_restore(intr_flag);
++        ret = -E_NO_FREE_PROC;
++        goto failed_mm;
++    }
++    proc->pid = get_pid();
++    hash_proc(proc);
++    set_links(proc);
++    wakeup_proc(proc);
++    int pid = proc->pid;
++    local_intr_restore(intr_flag);
++    return pid;
++
++failed_mm:
++    if (proc->mm != NULL) {
++        struct mm_struct *mm = proc->mm;
++        lock_mm(mm);
++        int refs = mm_count_dec(mm);
++        unlock_mm(mm);
++        if (refs == 0) {
++            exit_mmap(mm);
++            put_pgdir(mm);
++            mm_destroy(mm);
++        }
++    }
++failed_stack:
++    put_kstack(proc);
++failed_proc:
++    kfree(proc);
++    return ret;
++}
+ 
+ 
+ //lab5 function4 YOUR CODE

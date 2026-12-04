@@ -1,0 +1,38 @@
+[
+  {
+    "command": [
+      "make",
+      "qemu"
+    ],
+    "image": "report/images/formal-qemu-current.png",
+    "image_sha256": "d1efb831d4ac25ac03bb5a18d8dc141ab906801b34f4fb094e9b238a9906953d",
+    "raw": "report/evidence/2026-12-04-review/live-csd1txhw/formal-qemu.log",
+    "raw_prefix_bytes": 5225,
+    "raw_prefix_sha256": "d162ebc8efd66519938ca6b4ac31342d0259da8156bcd697d9cfada9357c457f",
+    "scope": "live QWidget receiving actual PTY bytes"
+  },
+  {
+    "command": [
+      "make",
+      "qemu"
+    ],
+    "image": "report/images/formal-cow-current.png",
+    "image_sha256": "9b6ecd9b85200c8441b3e322d3ff84cb5c9c8981a303a4211012eb5a3816e1c9",
+    "raw": "report/evidence/2026-12-04-review/live-csd1txhw/formal-cow.log",
+    "raw_prefix_bytes": 7166,
+    "raw_prefix_sha256": "5f35b30a7b6d91799be5c88d960eea8fa5defcc7cf15b32e0b5a5005bef39c17",
+    "scope": "live QWidget receiving actual PTY bytes"
+  },
+  {
+    "command": [
+      "make",
+      "qemu"
+    ],
+    "image": "report/images/formal-exec-current.png",
+    "image_sha256": "d578c187cd5845b60f5b317b57517eb278b102bb9790594a14ab2fe763aaf7fb",
+    "raw": "report/evidence/2026-12-04-review/live-csd1txhw/formal-exec.log",
+    "raw_prefix_bytes": 5152,
+    "raw_prefix_sha256": "f3a4cbef0f7d43c2ae8f33a533e044f37f6bf57a291bc135a795928eef8db15f",
+    "scope": "live QWidget receiving actual PTY bytes"
+  }
+]

@@ -251,7 +251,9 @@ pte_t *get_pte(pde_t *pgdir, uintptr_t la, bool create)
         set_page_ref(page, 1);
         uintptr_t pa = page2pa(page);
         memset(KADDR(pa), 0, PGSIZE);
-        *pdep1 = pte_create(page2ppn(page), PTE_U | PTE_V);
+        /* lab4/lab5 integration 2412351: Sv39 non-leaves carry no U/A/D.
+         * User access is granted by the final leaf, not by table pointers. */
+        *pdep1 = pte_create(page2ppn(page), PTE_V);
         new_pd = page;
     }
 
@@ -272,7 +274,7 @@ pte_t *get_pte(pde_t *pgdir, uintptr_t la, bool create)
         set_page_ref(page, 1);
         uintptr_t pa = page2pa(page);
         memset(KADDR(pa), 0, PGSIZE);
-        *pdep0 = pte_create(page2ppn(page), PTE_U | PTE_V);
+        *pdep0 = pte_create(page2ppn(page), PTE_V);
     }
     return &((pte_t *)KADDR(PDE_ADDR(*pdep0)))[PTX(la)];
 }
@@ -354,7 +356,6 @@ void exit_range(pde_t *pgdir, uintptr_t start, uintptr_t end)
         {
             pd0 = page2kva(pde2page(pde1));
             // try to free all page tables
-            free_pd0 = 1;
             do
             {
                 pde0 = pd0[PDX0(d0start)];
@@ -376,10 +377,18 @@ void exit_range(pde_t *pgdir, uintptr_t start, uintptr_t end)
                         pd0[PDX0(d0start)] = 0;
                     }
                 }
-                else
-                    free_pd0 = 0;
                 d0start += PTSIZE;
             } while (d0start != 0 && d0start < d1start + PDSIZE && d0start < end);
+            /* lab5 function3 cleanup fix 2412351: an absent slot is not a
+             * live table, and entries outside this VMA may still be live.
+             * Inspect the entire middle table before releasing it. */
+            free_pd0 = 1;
+            for (int i = 0; i < NPDEENTRY; i++) {
+                if (pd0[i] & PTE_V) {
+                    free_pd0 = 0;
+                    break;
+                }
+            }
             // free level 0 page directory only when all pde0s in it are already invalid
             if (free_pd0)
             {
@@ -392,9 +401,54 @@ void exit_range(pde_t *pgdir, uintptr_t start, uintptr_t end)
     } while (d1start != 0 && d1start < end);
 }
 
-
-//lab5 function3 YOUR CODE 
-
+//lab5 function3 2412351
+/* Framework user mappings use 4 KiB leaves. Ordinary dup_mmap passes share=0.
+ * share=1 explicitly shares page frames with the same permissions: it is
+ * neither CLONE_VM (same mm) nor COW (write-protected private semantics).
+ * A failure leaves partial output owned by caller; existing leaves are never
+ * replaced. copy_mm destroys its whole new mm, including empty table pages. */
+int
+copy_range(pde_t *to, pde_t *from, uintptr_t start, uintptr_t end, bool share)
+{
+    assert(to != NULL && from != NULL && to != from);
+    assert(start % PGSIZE == 0 && end % PGSIZE == 0);
+    assert(USER_ACCESS(start, end));
+    while (start < end) {
+        pte_t *source = get_pte(from, start, 0);
+        if (source == NULL) {
+            uintptr_t next = ROUNDDOWN(start + PTSIZE, PTSIZE);
+            start = next < end ? next : end;
+            continue;
+        }
+        if (*source & PTE_V) {
+            pte_t *existing = get_pte(to, start, 0);
+            if (existing != NULL && (*existing & PTE_V)) {
+                return -E_INVAL;
+            }
+            struct Page *page = pte2page(*source);
+            struct Page *copy = page;
+            if (!share) {
+                copy = alloc_page();
+                if (copy == NULL) {
+                    return -E_NO_MEM;
+                }
+                memcpy(page2kva(copy), page2kva(page), PGSIZE);
+            }
+            /* A/D are access history, not permissions. Private copies must
+             * not inherit a claim of global translation or future COW bits. */
+            uint32_t perm = *source & (PTE_R | PTE_W | PTE_X | PTE_U);
+            int ret = page_insert(to, copy, start, perm);
+            if (ret != 0) {
+                if (!share) {
+                    free_page(copy);
+                }
+                return ret;
+            }
+        }
+        start += PGSIZE;
+    }
+    return 0;
+}
 
 //lab4 请补充你在lab4中的代码
 //LAB4 function1 2412351; migrated from Lab4 page_insert.
@@ -506,7 +560,11 @@ static void check_pgdir(void)
     assert((ptep = get_pte(boot_pgdir_va, PGSIZE, 0)) != NULL);
     assert(*ptep & PTE_U);
     assert(*ptep & PTE_W);
-    assert(boot_pgdir_va[0] & PTE_U);
+    /* lab4/lab5 integration 2412351: retain the leaf permission checks above,
+     * and validate both table levels against the Sv39 non-leaf encoding. */
+    assert((boot_pgdir_va[0] & (PTE_U | PTE_A | PTE_D | PTE_R | PTE_W | PTE_X)) == 0);
+    pde_t *checked_pd0 = KADDR(PDE_ADDR(boot_pgdir_va[0]));
+    assert((checked_pd0[0] & (PTE_U | PTE_A | PTE_D | PTE_R | PTE_W | PTE_X)) == 0);
     assert(page_ref(p2) == 1);
 
     assert(page_insert(boot_pgdir_va, p1, PGSIZE, 0) == 0);
@@ -633,4 +691,138 @@ static int get_pgtable_items(size_t left, size_t right, size_t start,
         return perm;
     }
     return 0;
+}
+
+/* lab5 function1 integration 2412351: inspect the active base-Sv39 tables.
+ * The legacy helpers above assume older permission/level conventions. Do not
+ * use them to infer R/X, follow a superpage, or print a noncanonical VA. */
+static uintptr_t
+sv39_print_va(uintptr_t low)
+{
+    const uintptr_t sign = (uintptr_t)1 << 38;
+    return (low & sign) ? low | ~(((uintptr_t)1 << 39) - 1) : low;
+}
+
+static uintptr_t
+sv39_print_pa(pte_t entry)
+{
+    return ((entry >> PTE_PPN_SHIFT) & SATP64_PPN) << PGSHIFT;
+}
+
+/* Only dereference page-table pages in the framework's known direct RAM map.
+ * Leaf targets may be MMIO: they are printed, never dereferenced here. */
+static bool
+sv39_print_table_ok(uintptr_t pa)
+{
+    if (va_pa_offset == 0 || npage <= nbase || (pa & (PGSIZE - 1))) {
+        return 0;
+    }
+    uintptr_t first = KERNBASE - va_pa_offset;
+    uintptr_t limit = KERNTOP - va_pa_offset;
+    uintptr_t ram_end = npage << PGSHIFT;
+    if (ram_end < limit) {
+        limit = ram_end;
+    }
+    return pa >= first && pa < limit && PGSIZE <= limit - pa;
+}
+
+static bool
+sv39_print_leaf_ok(pte_t entry, unsigned shift)
+{
+    const pte_t high_reserved = ~(((pte_t)1 << 54) - 1);
+    return (entry & PTE_V) && !(entry & high_reserved) && (entry & (PTE_R | PTE_X)) &&
+           !((entry & PTE_W) && !(entry & PTE_R)) &&
+           !(sv39_print_pa(entry) & (((uintptr_t)1 << shift) - 1));
+}
+
+static void
+sv39_print_walk(uintptr_t table_pa, int level, uintptr_t prefix, uintptr_t ancestors[3],
+                unsigned depth, bool global)
+{
+    if (!sv39_print_table_ok(table_pa)) {
+        cprintf("L%d table unavailable: PA=0x%016lx (outside direct RAM map)\n", level,
+                (unsigned long)table_pa);
+        return;
+    }
+    for (unsigned i = 0; i < depth; i++) {
+        if (ancestors[i] == table_pa) {
+            cprintf("L%d table cycle: PA=0x%016lx\n", level, (unsigned long)table_pa);
+            return;
+        }
+    }
+    ancestors[depth] = table_pa;
+    const pte_t *table = (const pte_t *)KADDR(table_pa);
+    const unsigned shift = PGSHIFT + 9 * level;
+    const uintptr_t span = (uintptr_t)1 << shift;
+    const pte_t high_reserved = ~(((pte_t)1 << 54) - 1);
+    for (size_t i = 0; i < NPTEENTRY; i++) {
+        pte_t entry = table[i];
+        if (!(entry & PTE_V)) {
+            continue;
+        }
+        uintptr_t low = prefix | ((uintptr_t)i << shift);
+        uintptr_t va = sv39_print_va(low);
+        uintptr_t pa = sv39_print_pa(entry);
+        if ((entry & high_reserved) || ((entry & PTE_W) && !(entry & PTE_R))) {
+            cprintf("L%d invalid PTE: VA=0x%016lx raw=0x%016lx (reserved bits/permissions)\n",
+                    level, (unsigned long)va, (unsigned long)entry);
+            continue;
+        }
+        if (entry & (PTE_R | PTE_X)) {
+            if (!sv39_print_leaf_ok(entry, shift)) {
+                cprintf("L%d misaligned leaf: VA=0x%016lx PA=0x%016lx\n", level, (unsigned long)va,
+                        (unsigned long)pa);
+                continue;
+            }
+            /* Coalesce only equal attributes and contiguous PA/VA leaves.
+             * Root indices 255/256 straddle Sv39's noncanonical hole. */
+            size_t last = i;
+            while (last + 1 < NPTEENTRY && !(level == 2 && last == 255)) {
+                pte_t next = table[last + 1];
+                if (!sv39_print_leaf_ok(next, shift) || (next & 0x3ff) != (entry & 0x3ff) ||
+                    sv39_print_pa(next) != pa + (last + 1 - i) * span) {
+                    break;
+                }
+                last++;
+            }
+            uintptr_t length = (last - i + 1) * span;
+            cprintf("L%d leaf VA [0x%016lx,0x%016lx] -> PA [0x%016lx,0x%016lx] "
+                    "page=%lu perm=%c%c%c%c G=%u A=%u D=%u\n",
+                    level, (unsigned long)va, (unsigned long)(va + length - 1), (unsigned long)pa,
+                    (unsigned long)(pa + length - 1), (unsigned long)span,
+                    (entry & PTE_R) ? 'r' : '-', (entry & PTE_W) ? 'w' : '-',
+                    (entry & PTE_X) ? 'x' : '-', (entry & PTE_U) ? 'u' : '-',
+                    !!(global || (entry & PTE_G)), !!(entry & PTE_A), !!(entry & PTE_D));
+            i = last;
+        } else if (level == 0 || (entry & (PTE_U | PTE_A | PTE_D))) {
+            cprintf("L%d invalid non-leaf: VA=0x%016lx raw=0x%016lx "
+                    "(last level or reserved U/A/D)\n",
+                    level, (unsigned long)va, (unsigned long)entry);
+        } else {
+            cprintf("L%d table VA [0x%016lx,0x%016lx] -> PA=0x%016lx\n", level, (unsigned long)va,
+                    (unsigned long)(va + span - 1), (unsigned long)pa);
+            sv39_print_walk(pa, level - 1, low, ancestors, depth + 1, global || (entry & PTE_G));
+        }
+    }
+}
+
+void
+print_pgdir(void)
+{
+    bool intr_flag;
+    local_intr_save(intr_flag);
+    /* Prevent a local context switch during the active-root snapshot/walk. */
+    uintptr_t satp = read_csr(satp);
+    unsigned mode = (satp & SATP64_MODE) >> 60;
+    if (mode != SATP_MODE_SV39) {
+        cprintf("page table: satp mode=%u; Sv39 walk unavailable\n", mode);
+    } else {
+        uintptr_t root_pa = (satp & SATP64_PPN) << PGSHIFT;
+        uintptr_t ancestors[3];
+        cprintf("Sv39 page table: satp=0x%016lx root_pa=0x%016lx "
+                "(inclusive ranges)\n",
+                (unsigned long)satp, (unsigned long)root_pa);
+        sv39_print_walk(root_pa, 2, 0, ancestors, 0, 0);
+    }
+    local_intr_restore(intr_flag);
 }

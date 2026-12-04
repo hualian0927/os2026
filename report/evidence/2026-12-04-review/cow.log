@@ -1,0 +1,3 @@
+Evidence: /home/lhl/os2026-lab5/report/evidence/2026-12-04-cow/increment-2412351/checks-yeec0acl
+PASS actual COW and allocators -O0
+PASS actual COW and allocators -O2

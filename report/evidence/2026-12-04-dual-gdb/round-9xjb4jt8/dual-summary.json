@@ -1,0 +1,113 @@
+{
+  "ecall": "0x800094",
+  "sret": "0xffffffffc0200e36",
+  "kernel_syscall": "0xffffffffc0205b1a",
+  "port": 57123,
+  "qemu": "/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/build/riscv64-softmmu/qemu-system-riscv64",
+  "qemu_source": "/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1",
+  "qemu_sha256": "89da691e6957a343f70652170ad17dd4a86877920beafae720757e5b0ad23b3d",
+  "kernel_sha256": "b62060f4024a0f7e08641342ab304b2800ffeeab87ae80f503638a855c43cd5e",
+  "image_sha256": "79de51b20084c276f446095ae82dfb9ee3dadabc7eb11b7a87834ba7a0d8e98c",
+  "user_elf_sha256": "85737be36ba5ba9c5e0ac91eb43f5b032ccfdb85888d4582656d3658b6436ad5",
+  "scope": "FORMAL real hello process on QEMU4; NOT default QEMU8 pass",
+  "real_hello_and_reaping_passed": true,
+  "dual_connected_and_ecall_sret_observed": true,
+  "screenshots": [
+    {
+      "image": "report/images/dual-01-user-before-ecall.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/guest.log",
+      "raw_prefix_bytes": 2118,
+      "raw_prefix_sha256": "04a4ffac7380ba35cfffa6682b0bd823a295f4b3980877aa542b89ddae122dfe",
+      "image_sha256": "16dd4438911fd165f67046f5257b1a9ec27084d8471b22e2eda848a50d0b416f"
+    },
+    {
+      "image": "report/images/dual-02-host-ecall-translation.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/host.log",
+      "raw_prefix_bytes": 5540,
+      "raw_prefix_sha256": "96682d5e8e6a4f64166b7191ae0b5202abae41070d0cab9b20fb280e79fb3dd4",
+      "image_sha256": "e7ba265738cbc0ad2489b7d25d520c56a79c762f855df7dda265d19f78e95dd6"
+    },
+    {
+      "image": "report/images/dual-03-host-runtime-exception.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/host.log",
+      "raw_prefix_bytes": 7316,
+      "raw_prefix_sha256": "3d9158977eb8268ae5666119ad158d14b5719924b553591b052ce292effd4b33",
+      "image_sha256": "74a6f0e6400b7aacc00094612260c5f84d730c4aff35a0a3166b98190ed9bf3b"
+    },
+    {
+      "image": "report/images/dual-04-host-delegation-before.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/host.log",
+      "raw_prefix_bytes": 9247,
+      "raw_prefix_sha256": "7ed7d9027757703ab25661188d006ca5e6921b3f98b3da1c77d45d6f81acfbd2",
+      "image_sha256": "98f0dc4b249432dbfb7b1ebfd80583a55f2499f77be3b37ccfa8b0ed74837794"
+    },
+    {
+      "image": "report/images/dual-05-host-s-mode-entry.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/host.log",
+      "raw_prefix_bytes": 9860,
+      "raw_prefix_sha256": "c3468c312a157664ef6a93801f7c5c64554fa04c36b1a164e3fad7b4dce17bd4",
+      "image_sha256": "a681094ae609cbda16cb81887e7a03b2dda34323d980cc4beeddc94ab33919f2"
+    },
+    {
+      "image": "report/images/dual-06-kernel-dispatcher.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/guest.log",
+      "raw_prefix_bytes": 3451,
+      "raw_prefix_sha256": "e3b476bd813ddeb23b9fed677282590c518873079a20d5fb9f30a9186960ffb0",
+      "image_sha256": "1618bcda7b11d63d865dbbdb2c9193992b8b68e3aee379bbaa5ac2be6278b8dd"
+    },
+    {
+      "image": "report/images/dual-07-guest-before-sret.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/guest.log",
+      "raw_prefix_bytes": 4061,
+      "raw_prefix_sha256": "4fc58351de5d14a6572fb8fc93b2f1020e909791c2db7614a8779d1014e19e16",
+      "image_sha256": "c60c3bf497c341b9b2cb3425fc29c3acc506c980da8873ca636404f37b09fc92"
+    },
+    {
+      "image": "report/images/dual-08-host-sret-translation.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/host.log",
+      "raw_prefix_bytes": 12571,
+      "raw_prefix_sha256": "70a0cfc6984f7e64de6a89f41bcee0c4409fce0fad3382ba0e009d88e0457307",
+      "image_sha256": "eda50bdba2e0b552ccf526c39004098745b5c969f7385ff9b54b5e033ce9316e"
+    },
+    {
+      "image": "report/images/dual-09-host-sret-runtime-before.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/host.log",
+      "raw_prefix_bytes": 14016,
+      "raw_prefix_sha256": "1be8818c3cc88982262a88b01cde4653c6a343c74f8f8bfead5b625c92c96e23",
+      "image_sha256": "174390fd71f62ca288ff547185f63cda6def39a8c9ae2452a551670262ce22fb"
+    },
+    {
+      "image": "report/images/dual-09a-host-sret-checks.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/host.log",
+      "raw_prefix_bytes": 15247,
+      "raw_prefix_sha256": "641d7e4bd81fad6ddf4bcd7153cda0c42a3795da7b655d2f39efc6430a778309",
+      "image_sha256": "b9e9bc03050eb79fa7e266abdc55892fb8679efd7cfbdbd730b0be25d8dc012d"
+    },
+    {
+      "image": "report/images/dual-10-host-sret-runtime-after.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/host.log",
+      "raw_prefix_bytes": 15657,
+      "raw_prefix_sha256": "7705da94716f278a7c791c2a6b46d49d2f0fdd33aadf9ad41169759fa5c1f9e5",
+      "image_sha256": "512e359684f7f6a2de56691f567d2e955b5d5bf7e9823d58be73c1ff319a329c"
+    },
+    {
+      "image": "report/images/dual-11-user-returned.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/guest.log",
+      "raw_prefix_bytes": 4601,
+      "raw_prefix_sha256": "bc3d25585795328feb59dee0d47aa93c0680e680286cff09833e7dc061017808",
+      "image_sha256": "ba0d4ab2171f3fb34e22893d030aa317e9ffaddce5889c008f2d76dcb8e75bdd"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "source_matches_after_manifest": true,
+  "functions_unchanged_since_required_baseline": {
+    "kern/process/proc.c:alloc_proc": true,
+    "kern/process/proc.c:kernel_thread": true,
+    "kern/process/proc.c:load_icode": true,
+    "kern/process/proc.c:do_execve": true,
+    "kern/process/proc.c:init_main": true,
+    "kern/process/proc.c:copy_thread": true,
+    "kern/mm/pmm.c:get_pte": true,
+    "kern/mm/pmm.c:page_insert": true,
+    "kern/mm/pmm.c:page_remove": true,
+    "kern/mm/pmm.c:copy_range": true,
+    "kern/mm/pmm.c:check_pgdir": true,
+    "kern/mm/vmm.c:dup_mmap": true
+  },
+  "mandatory_delta_before_COW": [
+    "kern/mm/kmalloc.c",
+    "tools/grade.sh",
+    "user/divzero.c"
+  ],
+  "whole_turn_delta": [
+    "kern/mm/kmalloc.c",
+    "kern/mm/mmu.h",
+    "kern/mm/vmm.c",
+    "kern/mm/vmm.h",
+    "kern/process/proc.c",
+    "kern/trap/trap.c",
+    "tools/grade.sh",
+    "user/cowtest.c",
+    "user/divzero.c"
+  ],
+  "original_injector_unchanged_whole_turn": true,
+  "original_test_lab5_unchanged_whole_turn": true,
+  "grade_conditions_preserved": true
+}

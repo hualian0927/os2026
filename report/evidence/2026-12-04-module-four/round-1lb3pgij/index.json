@@ -1,0 +1,19 @@
+{
+  "baseline_head": "091714fca5d4db8aad260f50c8d43d364bdafb74",
+  "source_diff": "production.diff",
+  "source_before": "source-before.json",
+  "source_after": "source-after.json",
+  "preservation": "preservation.json",
+  "tools": "tools.json",
+  "formal_build": "make.log",
+  "formal_boot": "formal-qemu.log",
+  "formal_boot_result": "formal-qemu.json",
+  "formal_gdb": "formal-gdb.log",
+  "formal_gdb_failed_step_observation": "formal-gdb-step-attempt.log",
+  "module_four_checks": "../checks-vpy38xzs/summary.json",
+  "module_three_regression": "../../2026-12-04-module-three/checks-z7u9weep/summary.json",
+  "public_dialogue": "公开对话归档.json",
+  "notes": "../../../模块四实现与验证说明.md",
+  "committed": false,
+  "pushed": false
+}

@@ -1,0 +1,52 @@
+{
+  "printer": {
+    "command": [
+      "python3",
+      "report/tests/foundation_finish/run.py"
+    ],
+    "exit": 0
+  },
+  "cow": {
+    "command": [
+      "python3",
+      "report/tests/cow/run.py"
+    ],
+    "exit": 0
+  },
+  "module-three": {
+    "command": [
+      "python3",
+      "report/tests/module_three/run.py"
+    ],
+    "exit": 0
+  },
+  "module-four": {
+    "command": [
+      "python3",
+      "report/tests/module_four/run.py"
+    ],
+    "exit": 0
+  },
+  "foundation": {
+    "command": [
+      "python3",
+      "report/tests/foundation/run.py"
+    ],
+    "exit": 0
+  },
+  "module-one": {
+    "command": [
+      "python3",
+      "report/tests/module_one/run.py"
+    ],
+    "exit": 1
+  },
+  "timer": {
+    "command": [
+      "python3",
+      "report/tests/module_one/run.py",
+      "--timer-only"
+    ],
+    "exit": 1
+  }
+}

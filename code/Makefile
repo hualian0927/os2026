@@ -33,7 +33,11 @@ HOSTCFLAGS	:= -Wall -O2
 GDB		:= $(shell command -v $(GCCPREFIX)gdb 2>/dev/null || command -v gdb-multiarch 2>/dev/null)
 
 CC		:= $(GCCPREFIX)gcc
-CFLAGS  := -mcmodel=medany -O2 -std=gnu99 -Wno-unused
+# lab5 integration 2412351: GC includes Zicsr/Zifencei for the existing CSR
+# and fence.i instructions; keep the existing double-float RV64 ABI explicit.
+RISCV_ARCH ?= rv64gc
+RISCV_ABI  ?= lp64d
+CFLAGS  := -march=$(RISCV_ARCH) -mabi=$(RISCV_ABI) -mcmodel=medany -O2 -std=gnu99 -Wno-unused
 CFLAGS	+= -fno-builtin -Wall -nostdinc $(DEFS)
 CFLAGS	+= -fno-stack-protector -ffunction-sections -fdata-sections
 CFLAGS	+= -g

@@ -1,0 +1,89 @@
+$ make -k -j2
++ cc kern/init/entry.S
++ cc kern/init/init.c
++ cc kern/libs/readline.c
++ cc kern/libs/stdio.c
++ cc kern/debug/kdebug.c
++ cc kern/debug/kmonitor.c
++ cc kern/debug/panic.c
++ cc kern/driver/clock.c
++ cc kern/driver/console.c
++ cc kern/driver/dtb.c
++ cc kern/driver/intr.c
++ cc kern/driver/picirq.c
++ cc kern/trap/trap.c
++ cc kern/trap/trapentry.S
++ cc kern/mm/default_pmm.c
++ cc kern/mm/kmalloc.c
+kern/mm/kmalloc.c: In function '__slob_free_pages':
+kern/mm/kmalloc.c:92:29: warning: passing argument 1 of 'kva2page' makes pointer from integer without a cast [-Wint-conversion]
+   92 |         free_pages(kva2page(kva), 1 << order);
+      |                             ^~~
+      |                             |
+      |                             long unsigned int
+In file included from kern/mm/kmalloc.c:7:
+kern/mm/pmm.h:117:16: note: expected 'void *' but argument is of type 'long unsigned int'
+  117 | kva2page(void *kva)
+      |          ~~~~~~^~~
++ cc kern/mm/vmm.c
++ cc kern/process/entry.S
++ cc kern/process/switch.S
++ cc kern/schedule/sched.c
++ cc kern/syscall/syscall.c
++ cc libs/hash.c
++ cc libs/printfmt.c
++ cc libs/rand.c
++ cc libs/string.c
++ cc user/badarg.c
++ cc user/libs/initcode.S
++ cc user/libs/panic.c
++ cc user/libs/stdio.c
++ cc user/libs/syscall.c
++ cc user/libs/ulib.c
++ cc user/libs/umain.c
++ cc user/badsegment.c
++ cc user/divzero.c
++ cc user/exit.c
++ cc user/faultread.c
++ cc user/faultreadkernel.c
++ cc user/forktest.c
++ cc user/forktree.c
++ cc user/hello.c
++ cc user/pgdir.c
++ cc user/softint.c
++ cc user/spin.c
++ cc user/testbss.c
+user/testbss.c: In function 'main':
+user/testbss.c:29:13: warning: array subscript 1049600 is above array bounds of 'uint32_t[1048576]' {aka 'unsigned int[1048576]'} [-Warray-bounds=]
+   29 |     bigarray[ARRAYSIZE + 1024] = 0;
+      |     ~~~~~~~~^~~~~~~~~~~~~~~~~~
+user/testbss.c:6:10: note: while referencing 'bigarray'
+    6 | uint32_t bigarray[ARRAYSIZE];
+      |          ^~~~~~~~
++ cc user/waitkill.c
++ cc user/yield.c
++ ld bin/kernel
+riscv64-unknown-elf-ld: obj/kern/trap/trap.o: in function `trap_in_kernel':
+/home/lhl/os2026-lab5/code/kern/trap/trap.c:46:(.text.exception_handler+0x9a): undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/trap/trap.o: in function `trap_dispatch':
+/home/lhl/os2026-lab5/code/kern/trap/trap.c:159:(.text.trap+0x7a): undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/process/entry.o: in function `kernel_thread_entry':
+/home/lhl/os2026-lab5/code/kern/process/entry.S:7:(.text+0x4): undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/process/proc.o: in function `kernel_thread':
+/home/lhl/os2026-lab5/code/kern/process/proc.c:339:(.text.kernel_thread+0x40): undefined reference to `do_fork'
+riscv64-unknown-elf-ld: obj/kern/process/proc.o: in function `load_icode':
+/home/lhl/os2026-lab5/code/kern/process/proc.c:458:(.text.do_execve+0x140): undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/process/proc.o: in function `do_wait':
+/home/lhl/os2026-lab5/code/kern/process/proc.c:640:(.text.do_wait+0x94): undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/process/proc.o: in function `__intr_restore':
+/home/lhl/os2026-lab5/code/kern/sync/sync.h:24:(.text.do_wait+0x1ac): undefined reference to `do_exit'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_kill':
+/home/lhl/os2026-lab5/code/kern/syscall/syscall.c:106:(.text.sys_kill+0x12): undefined reference to `do_kill'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_yield':
+/home/lhl/os2026-lab5/code/kern/syscall/syscall.c:100:(.text.sys_yield+0x0): undefined reference to `do_yield'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_fork':
+/home/lhl/os2026-lab5/code/kern/syscall/syscall.c:69:(.text.sys_fork+0xe): undefined reference to `do_fork'
+riscv64-unknown-elf-ld: obj/kern/syscall/syscall.o: in function `sys_exit':
+/home/lhl/os2026-lab5/code/kern/syscall/syscall.c:62:(.text.sys_exit+0x12): undefined reference to `do_exit'
+make: *** [Makefile:176: bin/kernel] Error 1
+make: Target 'TARGETS' not remade because of errors.

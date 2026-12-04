@@ -85,7 +85,7 @@ void switch_to(struct context *from, struct context *to);
 
 //lab4 请补充你在lab4中的代码
 //LAB4 migration 2412351; source implementation author 2312115.
-// Lab5 module-two additions below: 2412181; module three remains with its owner.
+// Lab5 module two: 2412181; modules three/four completed by 2412351.
 static struct proc_struct *alloc_proc(void);
 static int init_main(void *arg);
 static void forkret(void);
@@ -383,9 +383,55 @@ put_pgdir(struct mm_struct *mm)
     free_page(kva2page(mm->pgdir));
 }
 
-//lab5 function3 YOUR CODE update copy_mm
+//lab5 function3 2412351 update copy_mm
+static int
+copy_mm(uint32_t clone_flags, struct proc_struct *proc, struct cow_fork_tx *tx)
+{
+    struct mm_struct *old = current->mm;
+    assert(proc->mm == NULL);
+    if (old == NULL) {
+        return 0; /* Kernel thread: alloc_proc already selected boot_pgdir_pa. */
+    }
+    if (clone_flags & CLONE_VM) {
+        lock_mm(old);
+        mm_count_inc(old);
+        proc->mm = old;
+        proc->pgdir = PADDR(old->pgdir);
+        unlock_mm(old);
+        return 0;
+    }
 
-
+    struct mm_struct *mm = mm_create();
+    if (mm == NULL) {
+        return -E_NO_MEM;
+    }
+    int ret = setup_pgdir(mm);
+    if (ret != 0) {
+        mm_destroy(mm);
+        return ret;
+    }
+#if LAB5_COW
+    /* COW challenge 2412351: keep parent permissions unchanged until publish. */
+    ret = dup_mmap_cow(mm, old, tx);
+#else
+    lock_mm(old);
+    ret = dup_mmap(mm, old);
+    unlock_mm(old);
+#endif
+    if (ret != 0) {
+        cow_fork_finish(tx);
+        /* dup_mmap registers each VMA before copying its pages, so even a
+         * partially filled or empty new table is owned by this unpublished mm. */
+        exit_mmap(mm);
+        put_pgdir(mm);
+        mm_destroy(mm);
+        return ret;
+    }
+    mm_count_inc(mm);
+    proc->mm = mm;
+    proc->pgdir = PADDR(mm->pgdir);
+    return 0;
+}
 
 //lab5 function2 2412181
 /* This lab supports static RV64 little-endian executables. Validate all
@@ -610,15 +656,49 @@ do_wait(int pid, int *code_store)
             }
         }
         if (zombie != NULL) {
+#if LAB5_COW
+            /* COW integration 2412351; preserve 2412181's wait/reap policy.
+             * Prepare pages outside the interrupt critical section, then
+             * revalidate the same child before copying and consuming it. */
+            struct mm_struct *write_mm = current->mm;
+            bool prepared = 0;
+            if (code_store != NULL) {
+                int zombie_pid = zombie->pid;
+                local_intr_restore(intr_flag);
+                if (user_write_begin(write_mm, (uintptr_t)code_store, sizeof(*code_store)) != 0) {
+                    return -E_INVAL;
+                }
+                local_intr_save(intr_flag);
+                struct proc_struct *same = find_proc(zombie_pid);
+                if (same != zombie || same->parent != current || same->state != PROC_ZOMBIE) {
+                    local_intr_restore(intr_flag);
+                    user_write_end(write_mm);
+                    continue;
+                }
+                if (!copy_to_user_prepared(write_mm, code_store, &zombie->exit_code,
+                                           sizeof(*code_store))) {
+                    local_intr_restore(intr_flag);
+                    user_write_end(write_mm);
+                    return -E_INVAL;
+                }
+                prepared = 1;
+            }
+#else
             /* Copy first: an invalid destination must not consume a child. */
             if (code_store != NULL &&
                 !copy_to_user(current->mm, code_store, &zombie->exit_code, sizeof(*code_store))) {
                 local_intr_restore(intr_flag);
                 return -E_INVAL;
             }
+#endif
             unhash_proc(zombie);
             remove_links(zombie);
             local_intr_restore(intr_flag);
+#if LAB5_COW
+            if (prepared) {
+                user_write_end(write_mm);
+            }
+#endif
             put_kstack(zombie);
             kfree(zombie);
             return 0;
@@ -645,12 +725,173 @@ do_wait(int pid, int *code_store)
     }
 }
 
+//lab5 function3 2412351
+int
+do_fork(uint32_t clone_flags, uintptr_t stack, struct trapframe *tf)
+{
+    /* COW challenge 2412351: transaction also covers the late process limit. */
+    struct cow_fork_tx tx;
+    cow_fork_init(&tx);
+    if (current == NULL || tf == NULL) {
+        return -E_INVAL;
+    }
+    bool intr_flag;
+    local_intr_save(intr_flag);
+    bool full = nr_process >= MAX_PROCESS;
+    local_intr_restore(intr_flag);
+    if (full) {
+        return -E_NO_FREE_PROC;
+    }
 
-//lab5 function3 YOUR CODE
+    struct proc_struct *proc = alloc_proc();
+    if (proc == NULL) {
+        return -E_NO_MEM;
+    }
+    proc->parent = current;
+    memcpy(proc->name, current->name, sizeof(proc->name));
+    int ret = setup_kstack(proc);
+    if (ret != 0) {
+        goto failed_proc;
+    }
+    ret = copy_mm(clone_flags, proc, &tx);
+    if (ret != 0) {
+        goto failed_stack;
+    }
+    copy_thread(proc, stack, tf);
 
+    /* Publish only a complete child. Keep PID/hash/tree/count and runnable
+     * state consistent under the existing single-hart interrupt convention. */
+    local_intr_save(intr_flag);
+    if (nr_process >= MAX_PROCESS) {
+        local_intr_restore(intr_flag);
+        ret = -E_NO_FREE_PROC;
+        goto failed_mm;
+    }
+    cow_fork_commit(&tx); /* No allocation/failure after parent write protection. */
+    proc->pid = get_pid();
+    hash_proc(proc);
+    set_links(proc);
+    wakeup_proc(proc);
+    int pid = proc->pid;
+    local_intr_restore(intr_flag);
+    cow_fork_finish(&tx);
+    return pid;
 
-//lab5 function4 YOUR CODE
+failed_mm:
+    cow_fork_finish(&tx);
+    if (proc->mm != NULL) {
+        struct mm_struct *mm = proc->mm;
+        lock_mm(mm);
+        int refs = mm_count_dec(mm);
+        unlock_mm(mm);
+        if (refs == 0) {
+            exit_mmap(mm);
+            put_pgdir(mm);
+            mm_destroy(mm);
+        }
+    }
+failed_stack:
+    cow_fork_finish(&tx);
+    put_kstack(proc);
+failed_proc:
+    kfree(proc);
+    return ret;
+}
 
+//lab5 function4 2412351
+int
+do_exit(int error_code)
+{
+    assert(current != NULL);
+    if (current == idleproc || current == initproc) {
+        panic("do_exit: idleproc/initproc cannot exit");
+    }
+    assert(current->parent != NULL && initproc != NULL);
+
+    /* Detach the active address space before its last reference can disappear.
+     * The boot root maps this kernel's code and the still-live kernel stack. */
+    struct mm_struct *mm = current->mm;
+    bool intr_flag;
+    local_intr_save(intr_flag);
+    current->mm = NULL;
+    current->pgdir = boot_pgdir_pa;
+    write_csr(satp, ((uint64_t)SATP_MODE_SV39 << 60) | (boot_pgdir_pa >> PGSHIFT));
+    flush_tlb();
+    local_intr_restore(intr_flag);
+    if (mm != NULL) {
+        lock_mm(mm);
+        assert(mm_count(mm) > 0);
+        int refs = mm_count_dec(mm);
+        unlock_mm(mm);
+        if (refs == 0) {
+            exit_mmap(mm);
+            put_pgdir(mm);
+            mm_destroy(mm);
+        }
+    }
+
+    /* Publish exit and repair the family tree atomically on this hart. Keep
+     * the PCB, PID/hash/list membership and kernel stack until do_wait reaps. */
+    local_intr_save(intr_flag);
+    current->exit_code = error_code;
+    current->flags |= PF_EXITING;
+    current->wait_state = 0;
+    current->state = PROC_ZOMBIE;
+    struct proc_struct *parent = current->parent;
+    if (parent->state == PROC_SLEEPING && parent->wait_state == WT_CHILD) {
+        wakeup_proc(parent);
+    }
+    struct proc_struct *child;
+    while ((child = current->cptr) != NULL) {
+        current->cptr = child->optr;
+        if (child->optr != NULL) {
+            child->optr->yptr = NULL;
+        }
+        child->parent = initproc;
+        child->yptr = NULL;
+        child->optr = initproc->cptr;
+        if (child->optr != NULL) {
+            child->optr->yptr = child;
+        }
+        initproc->cptr = child;
+        if (child->state == PROC_ZOMBIE && initproc->state == PROC_SLEEPING &&
+            initproc->wait_state == WT_CHILD) {
+            wakeup_proc(initproc);
+        }
+    }
+    local_intr_restore(intr_flag);
+    schedule();
+    panic("do_exit: zombie process resumed");
+}
+
+int
+do_yield(void)
+{
+    current->need_resched = 1;
+    return 0;
+}
+
+int
+do_kill(int pid)
+{
+    bool intr_flag;
+    local_intr_save(intr_flag);
+    struct proc_struct *proc = find_proc(pid);
+    int ret;
+    if (proc == NULL || proc == idleproc || proc == initproc) {
+        ret = -E_INVAL;
+    } else if (proc->state == PROC_ZOMBIE || (proc->flags & PF_EXITING)) {
+        ret = -E_KILLED;
+    } else {
+        proc->flags |= PF_EXITING;
+        if (proc->state == PROC_SLEEPING && (proc->wait_state & WT_INTERRUPTED)) {
+            wakeup_proc(proc);
+        }
+        ret = 0;
+    }
+    local_intr_restore(intr_flag);
+    return ret;
+}
 
 #define __KERNEL_EXECVE(name, binary, size) ({           \
     cprintf("kernel_execve: pid = %d, name = \"%s\".\n", \

@@ -140,9 +140,25 @@ exception_handler(struct trapframe *tf) {
         return;
     }
 
-    /* No COW/page-fault recovery is implemented in module one. Unexpected
-     * user faults go through the process owner's exit interface, not a
-     * fabricated syscall or an unconditional return to the faulting PC. */
+    /* Lab5 COW challenge 2412351: only a validated U-mode write page fault.
+     * Kernel copies prepare their destination explicitly; arbitrary S faults
+     * remain fatal. Leave epc unchanged to retry the original store/AMO. */
+#if LAB5_COW
+    if (tf->cause == CAUSE_STORE_PAGE_FAULT && !trap_in_kernel(tf) && current != NULL &&
+        current->mm != NULL) {
+        int ret = cow_resolve_write(current->mm, tf->tval);
+        if (ret == 0) {
+            return;
+        }
+        if (ret == -E_NO_MEM) {
+            do_exit(ret);
+            panic("COW out-of-memory exit returned");
+        }
+    }
+#endif
+
+    /* Faults not accepted by the COW challenge keep the original module-one
+     * policy: reject the user access or diagnose a fatal kernel exception. */
     print_trapframe(tf);
     if (!trap_in_kernel(tf) && current != NULL) {
         do_exit(-E_KILLED);

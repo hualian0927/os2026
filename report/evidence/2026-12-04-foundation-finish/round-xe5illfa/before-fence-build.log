@@ -1,0 +1,5 @@
+$ make -B obj/kern/process/proc.o
++ cc kern/process/proc.c
+kern/process/proc.c: Assembler messages:
+kern/process/proc.c:520: Error: unrecognized opcode `fence.i', extension `zifencei' required
+make: *** [Makefile:162: obj/kern/process/proc.o] Error 1

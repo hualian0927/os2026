@@ -1,0 +1,117 @@
+{
+  "exception_handler": {
+    "file": "kern/trap/trap.c",
+    "line": 132,
+    "body_sha256": "b6336dc22717625cf83cfdec795991aca51b19d5a01f2e78edc68483a5059923"
+  },
+  "trap": {
+    "file": "kern/trap/trap.c",
+    "line": 173,
+    "body_sha256": "292f6d2bcaf394e9d5e709f27759ce0e20b314eda56a8325eb8f86e3af990be7"
+  },
+  "syscall": {
+    "file": "kern/syscall/syscall.c",
+    "line": 130,
+    "body_sha256": "329c9129ec6a507e2906521d883db7c78390dd54fda31eb58ea3ffbbbb57598e"
+  },
+  "sys_exit": {
+    "file": "kern/syscall/syscall.c",
+    "line": 59,
+    "body_sha256": "246df93cd745b1b819a51fa1f612bcc86b461d958fa67485c67551ece7a62191"
+  },
+  "sys_fork": {
+    "file": "kern/syscall/syscall.c",
+    "line": 65,
+    "body_sha256": "0407247c763ba2cfeef141384c68a5c627613d3fcd1a1f273bca1c9b057d7c71"
+  },
+  "sys_wait": {
+    "file": "kern/syscall/syscall.c",
+    "line": 72,
+    "body_sha256": "969867cdf9f6cf5165e6b6b3d40cfcf2db890c77fdf785b1f28e5e0a8a5a185a"
+  },
+  "sys_exec": {
+    "file": "kern/syscall/syscall.c",
+    "line": 83,
+    "body_sha256": "ca4c15059b9bd42a4faf6561357c95daa61d1666d8147661de17bb0afe7f8139"
+  },
+  "sys_yield": {
+    "file": "kern/syscall/syscall.c",
+    "line": 98,
+    "body_sha256": "88b595f7d258abe5a9c9554e8f132a39296581f1e2873ab0b1dcb8c84fc28515"
+  },
+  "sys_kill": {
+    "file": "kern/syscall/syscall.c",
+    "line": 103,
+    "body_sha256": "a556a7ccf7e1e60aa5c0fccb9435547f4fcdc643a542c1a1cc841105f39cf6c1"
+  },
+  "sys_getpid": {
+    "file": "kern/syscall/syscall.c",
+    "line": 109,
+    "body_sha256": "b6b8743d42b693f50169271cf23b407ce754a852d16c00567681da8ae236469c"
+  },
+  "sys_putc": {
+    "file": "kern/syscall/syscall.c",
+    "line": 114,
+    "body_sha256": "e45d65da3736a0c89054c3a5c49d444c2d5ab3246c70b47c9ebae86c223d9dd6"
+  },
+  "sys_pgdir": {
+    "file": "kern/syscall/syscall.c",
+    "line": 124,
+    "body_sha256": "aef445e867d8fbf0baf55cd54c5d833ff55011d5f824b438b362323969d99278"
+  },
+  "alloc_proc": {
+    "file": "kern/process/proc.c",
+    "line": 171,
+    "body_sha256": "1a108d0d56ec65bfb3c2f023a7241ff9dd8992dfea1ab6f255065af22696705f"
+  },
+  "kernel_thread": {
+    "file": "kern/process/proc.c",
+    "line": 329,
+    "body_sha256": "0f3aa749e1ac8ad65c3be69f4ed13516bc5aad51816b3a4aba18cdbee2cd1ec4"
+  },
+  "do_execve": {
+    "file": "kern/process/proc.c",
+    "line": 579,
+    "body_sha256": "1bf4e5e56ca4b551ac9573eb7191d1c9be65fa2cb78386ef75eaab96429f7e1f"
+  },
+  "do_wait": {
+    "file": "kern/process/proc.c",
+    "line": 630,
+    "body_sha256": "5a2b8f3b655ecc86e073b8376ba7086bfd4041eff4460e42bbb7795ebbf35bc0"
+  },
+  "copy_mm": {
+    "file": "kern/process/proc.c",
+    "line": 387,
+    "body_sha256": "0de987a7c9fc921bd515ae66cb4a520175e979a7ea80cfe1873d5fa154ae7090"
+  },
+  "do_fork": {
+    "file": "kern/process/proc.c",
+    "line": 692,
+    "body_sha256": "b5ccbf07e0c9f4889eb05d23e385477ef9f1c3e8cd65d688284f91cce5bb652d"
+  },
+  "do_exit": {
+    "file": "kern/process/proc.c",
+    "line": 759,
+    "body_sha256": "599993f75de234351ff26593c48f7b5d077058b105f3a1a4fe603dcf48aacca4"
+  },
+  "do_yield": {
+    "file": "kern/process/proc.c",
+    "line": 824,
+    "body_sha256": "ededa631096bb41466a5fdb6088928db979693d4025de4b7484a544a09b6fb20"
+  },
+  "do_kill": {
+    "file": "kern/process/proc.c",
+    "line": 831,
+    "body_sha256": "23168d3d5708e577e6c49afdd24855cb2aa7cd13f51ac18cb557bf57477631cd"
+  },
+  "dup_mmap": {
+    "file": "kern/mm/vmm.c",
+    "line": 208,
+    "body_sha256": "b2f4439821c0205164334d962579d14404e3302aa78a1b0919e6188609c9a513"
+  },
+  "copy_range": {
+    "file": "kern/mm/pmm.c",
+    "line": 409,
+    "body_sha256": "6d98bd8b1f243382cc61550a5d56080727742ee9e6348c7c981e1b17229aa8e1"
+  }
+}

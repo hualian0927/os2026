@@ -1,0 +1,27 @@
+{
+  "make": {
+    "command": [
+      "make",
+      "-j2"
+    ],
+    "returncode": 0,
+    "timeout": false
+  },
+  "formal-default": {
+    "command": [
+      "make",
+      "qemu"
+    ],
+    "returncode": 0,
+    "timeout": false
+  },
+  "formal-debug-qemu4": {
+    "command": [
+      "make",
+      "qemu",
+      "QEMU=/home/lhl/anaconda3/envs/os2026/bin/qemu-system-riscv64-debug"
+    ],
+    "returncode": -15,
+    "timeout": true
+  }
+}

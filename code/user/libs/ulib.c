@@ -2,6 +2,7 @@
 #include <syscall.h>
 #include <stdio.h>
 #include <ulib.h>
+#include <string.h>
 
 void
 exit(int error_code) {
@@ -38,6 +39,13 @@ kill(int pid) {
 int
 getpid(void) {
     return sys_getpid();
+}
+
+//lab5 function1/2 2412351: preserve the in-memory ELF interface of this lab.
+int
+exec(const char *name, unsigned char *binary, size_t size)
+{
+    return sys_exec(name, strlen(name), binary, size);
 }
 
 //print_pgdir - print the PDT&PT

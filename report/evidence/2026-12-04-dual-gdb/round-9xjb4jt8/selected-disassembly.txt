@@ -1,0 +1,65 @@
+
+/home/lhl/os2026-lab5/code/obj/__user_hello.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000800088 <sys_getpid>:
+  800088:	4549                	li	a0,18
+  80008a:	4581                	li	a1,0
+  80008c:	4601                	li	a2,0
+  80008e:	4681                	li	a3,0
+  800090:	4701                	li	a4,0
+  800092:	4781                	li	a5,0
+  800094:	00000073          	ecall
+  800098:	2501                	sext.w	a0,a0
+  80009a:	8082                	ret
+
+
+/home/lhl/os2026-lab5/code/bin/kernel:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+ffffffffc0200ddc <__trapret>:
+ffffffffc0200ddc:	6492                	ld	s1,256(sp)
+ffffffffc0200dde:	6932                	ld	s2,264(sp)
+ffffffffc0200de0:	14001073          	csrw	sscratch,zero
+ffffffffc0200de4:	1004f413          	andi	s0,s1,256
+ffffffffc0200de8:	e401                	bnez	s0,ffffffffc0200df0 <__trapret+0x14>
+ffffffffc0200dea:	1200                	addi	s0,sp,288
+ffffffffc0200dec:	14041073          	csrw	sscratch,s0
+ffffffffc0200df0:	10049073          	csrw	sstatus,s1
+ffffffffc0200df4:	14191073          	csrw	sepc,s2
+ffffffffc0200df8:	60a2                	ld	ra,8(sp)
+ffffffffc0200dfa:	61e2                	ld	gp,24(sp)
+ffffffffc0200dfc:	7202                	ld	tp,32(sp)
+ffffffffc0200dfe:	72a2                	ld	t0,40(sp)
+ffffffffc0200e00:	7342                	ld	t1,48(sp)
+ffffffffc0200e02:	73e2                	ld	t2,56(sp)
+ffffffffc0200e04:	6406                	ld	s0,64(sp)
+ffffffffc0200e06:	64a6                	ld	s1,72(sp)
+ffffffffc0200e08:	6546                	ld	a0,80(sp)
+ffffffffc0200e0a:	65e6                	ld	a1,88(sp)
+ffffffffc0200e0c:	7606                	ld	a2,96(sp)
+ffffffffc0200e0e:	76a6                	ld	a3,104(sp)
+ffffffffc0200e10:	7746                	ld	a4,112(sp)
+ffffffffc0200e12:	77e6                	ld	a5,120(sp)
+ffffffffc0200e14:	680a                	ld	a6,128(sp)
+ffffffffc0200e16:	68aa                	ld	a7,136(sp)
+ffffffffc0200e18:	694a                	ld	s2,144(sp)
+ffffffffc0200e1a:	69ea                	ld	s3,152(sp)
+ffffffffc0200e1c:	7a0a                	ld	s4,160(sp)
+ffffffffc0200e1e:	7aaa                	ld	s5,168(sp)
+ffffffffc0200e20:	7b4a                	ld	s6,176(sp)
+ffffffffc0200e22:	7bea                	ld	s7,184(sp)
+ffffffffc0200e24:	6c0e                	ld	s8,192(sp)
+ffffffffc0200e26:	6cae                	ld	s9,200(sp)
+ffffffffc0200e28:	6d4e                	ld	s10,208(sp)
+ffffffffc0200e2a:	6dee                	ld	s11,216(sp)
+ffffffffc0200e2c:	7e0e                	ld	t3,224(sp)
+ffffffffc0200e2e:	7eae                	ld	t4,232(sp)
+ffffffffc0200e30:	7f4e                	ld	t5,240(sp)
+ffffffffc0200e32:	7fee                	ld	t6,248(sp)
+ffffffffc0200e34:	6142                	ld	sp,16(sp)
+ffffffffc0200e36:	10200073          	sret

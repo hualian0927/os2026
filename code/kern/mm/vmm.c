@@ -7,6 +7,7 @@
 #include <pmm.h>
 #include <riscv.h>
 #include <kmalloc.h>
+#include <proc.h>
 
 /*
   vmm design include two parts: mm_struct (mm) & vma_struct (vma)
@@ -202,9 +203,302 @@ out:
     return ret;
 }
 
-//lab5 function3 YOUR CODE 
+//lab5 function3 2412351
+/* Caller holds the source mm lock. Destination is a new, unpublished mm;
+ * on failure it owns all partial VMAs/mappings and must be destroyed by caller. */
+int
+dup_mmap(struct mm_struct *to, struct mm_struct *from)
+{
+    assert(to != NULL && from != NULL && to != from);
+    assert(to->pgdir != NULL && from->pgdir != NULL);
+    assert(mm_count(to) == 0 && list_empty(&to->mmap_list) && to->map_count == 0);
+    list_entry_t *le = &from->mmap_list;
+    while ((le = list_next(le)) != &from->mmap_list) {
+        struct vma_struct *source = le2vma(le, list_link);
+        struct vma_struct *copy = vma_create(source->vm_start, source->vm_end, source->vm_flags);
+        if (copy == NULL) {
+            return -E_NO_MEM;
+        }
+        insert_vma_struct(to, copy);
+        int ret = copy_range(to->pgdir, from->pgdir, source->vm_start, source->vm_end, 0);
+        if (ret != 0) {
+            return ret;
+        }
+    }
+    return 0;
+}
 
+/* Lab5 COW challenge 2412351. A journal entry borrows a source PTE/Page;
+ * only the child's actual leaf owns the extra page reference. */
+struct cow_fork_entry {
+    list_entry_t link;
+    pte_t *source;
+    pte_t original;
+    uintptr_t va;
+    struct Page *page;
+    bool cow;
+};
 
+/* Zero means a supported walk, including a hole. Reject large leaves and
+ * swapped/software-only entries rather than interpreting them as tables. */
+static int
+cow_lookup(struct mm_struct *mm, uintptr_t va, pte_t **out)
+{
+    *out = NULL;
+    if (mm == NULL || mm->pgdir == NULL || !USER_ACCESS(va, va + 1)) {
+        return -E_FAULT;
+    }
+    pde_t entry = mm->pgdir[PDX1(va)];
+    for (int level = 1; level >= 0; level--) {
+        if (!(entry & PTE_V)) {
+            return entry == 0 ? 0 : -E_FAULT;
+        }
+        if (entry & (PTE_R | PTE_W | PTE_X | PTE_COW)) {
+            return -E_FAULT;
+        }
+        uintptr_t pa = PDE_ADDR(entry);
+        if (PPN(pa) < nbase || PPN(pa) >= npage) {
+            return -E_FAULT;
+        }
+        pte_t *table = KADDR(pa);
+        if (level == 1) {
+            entry = table[PDX0(va)];
+        } else {
+            pte_t *leaf = &table[PTX(va)];
+            if (!(*leaf & PTE_V)) {
+                return *leaf == 0 ? 0 : -E_FAULT;
+            }
+            if (!(*leaf & PTE_U) || !(*leaf & (PTE_R | PTE_X)) ||
+                ((*leaf & PTE_W) && !(*leaf & PTE_R)) ||
+                ((*leaf & PTE_COW) && ((*leaf & PTE_W) || !(*leaf & PTE_R))) || (*leaf & PTE_G) ||
+                (*leaf >> 54)) {
+                return -E_FAULT;
+            }
+            pa = PTE_ADDR(*leaf);
+            if (PPN(pa) < nbase || PPN(pa) >= npage || PageReserved(pa2page(pa)) ||
+                PageProperty(pa2page(pa)) || page_ref(pa2page(pa)) <= 0) {
+                return -E_FAULT;
+            }
+            *out = leaf;
+        }
+    }
+    return 0;
+}
+
+void
+cow_fork_init(struct cow_fork_tx *tx)
+{
+    tx->from = NULL;
+    tx->locked = 0;
+    list_init(&tx->entries);
+}
+
+void
+cow_fork_finish(struct cow_fork_tx *tx)
+{
+    while (!list_empty(&tx->entries)) {
+        struct cow_fork_entry *e = to_struct(list_next(&tx->entries), struct cow_fork_entry, link);
+        list_del(&e->link);
+        kfree(e);
+    }
+    if (tx->locked) {
+        unlock_mm(tx->from);
+    }
+    cow_fork_init(tx);
+}
+
+int
+dup_mmap_cow(struct mm_struct *to, struct mm_struct *from, struct cow_fork_tx *tx)
+{
+    assert(to != NULL && from != NULL && to != from && !tx->locked);
+    assert(to->pgdir != NULL && list_empty(&to->mmap_list) && mm_count(to) == 0);
+    lock_mm(from);
+    tx->from = from;
+    tx->locked = 1;
+    list_entry_t *le = &from->mmap_list;
+    while ((le = list_next(le)) != &from->mmap_list) {
+        struct vma_struct *vma = le2vma(le, list_link);
+        if ((vma->vm_start & (PGSIZE - 1)) || (vma->vm_end & (PGSIZE - 1))) {
+            return -E_INVAL;
+        }
+        struct vma_struct *copy = vma_create(vma->vm_start, vma->vm_end, vma->vm_flags);
+        if (copy == NULL) {
+            return -E_NO_MEM;
+        }
+        insert_vma_struct(to, copy); /* Own even partially populated tables. */
+        for (uintptr_t va = vma->vm_start; va < vma->vm_end; va += PGSIZE) {
+            pte_t *source;
+            int ret = cow_lookup(from, va, &source);
+            if (ret != 0) {
+                return ret;
+            }
+            if (source == NULL) {
+                continue;
+            }
+            pte_t old = *source;
+            bool eligible = !!(old & (PTE_W | PTE_COW));
+            struct Page *page = pte2page(old);
+            if ((eligible && !(vma->vm_flags & VM_WRITE)) || ((old & PTE_COW) && (old & PTE_W)) ||
+                ((old & PTE_W) && page_ref(page) != 1) || page_ref(page) == 2147483647) {
+                return -E_INVAL;
+            }
+            list_entry_t *scan = &tx->entries;
+            while ((scan = list_next(scan)) != &tx->entries) {
+                struct cow_fork_entry *prior = to_struct(scan, struct cow_fork_entry, link);
+                if (prior->page == page && (eligible || prior->cow)) {
+                    return -E_INVAL; /* Unsupported writable intra-mm alias. */
+                }
+            }
+            struct cow_fork_entry *e = kmalloc(sizeof(*e));
+            if (e == NULL) {
+                return -E_NO_MEM;
+            }
+            uint32_t flags = old & (PTE_R | PTE_W | PTE_X | PTE_U | PTE_SOFT);
+            if (eligible) {
+                flags = (flags & ~PTE_W) | PTE_COW;
+            }
+            ret = page_insert(to->pgdir, page, va, flags);
+            if (ret != 0) {
+                kfree(e);
+                return ret;
+            }
+            e->source = source;
+            e->original = old;
+            e->page = page;
+            e->va = va;
+            e->cow = eligible;
+            list_add_before(&tx->entries, &e->link);
+        }
+    }
+    return 0; /* Parent still unchanged, and tx retains the source mm lock. */
+}
+
+void
+cow_fork_commit(struct cow_fork_tx *tx)
+{
+    if (!tx->locked) {
+        return;
+    }
+    list_entry_t *le = &tx->entries;
+    while ((le = list_next(le)) != &tx->entries) {
+        struct cow_fork_entry *e = to_struct(le, struct cow_fork_entry, link);
+        assert((*e->source & ~(PTE_A | PTE_D)) == (e->original & ~(PTE_A | PTE_D)));
+        if (e->original & PTE_W) {
+            *e->source = (*e->source & ~PTE_W) | PTE_COW;
+            tlb_invalidate(tx->from->pgdir, e->va);
+        }
+    }
+}
+
+/* mm_lock is held. Allocation is nonblocking; serialize the ref==1 decision
+ * and replacement with local interrupts on this single-hart kernel. */
+static int
+cow_resolve_locked(struct mm_struct *mm, uintptr_t addr)
+{
+    struct vma_struct *vma = find_vma(mm, addr);
+    pte_t *pte;
+    if (vma == NULL || !(vma->vm_flags & VM_WRITE) ||
+        ((vma->vm_flags & VM_STACK) && addr < vma->vm_start + PGSIZE) ||
+        cow_lookup(mm, addr, &pte) != 0 || pte == NULL || !(*pte & PTE_COW) || (*pte & PTE_W)) {
+        return -E_FAULT;
+    }
+    bool intr_flag;
+    local_intr_save(intr_flag);
+    struct Page *old = pte2page(*pte), *page = old;
+    uint32_t flags = *pte & (PTE_R | PTE_X | PTE_U | PTE_SOFT | PTE_A | PTE_D);
+    flags = (flags & ~PTE_COW) | PTE_W;
+    if (page_ref(old) > 1) {
+        page = alloc_page();
+        if (page == NULL) {
+            local_intr_restore(intr_flag);
+            return -E_NO_MEM;
+        }
+        memcpy(page2kva(page), page2kva(old), PGSIZE);
+        flags &= ~(PTE_A | PTE_D);
+    }
+    int ret = page_insert(mm->pgdir, page, ROUNDDOWN(addr, PGSIZE), flags);
+    if (ret != 0 && page != old) {
+        free_page(page);
+    }
+    if (ret == 0 && page != old && (flags & PTE_X)) {
+        asm volatile("fence.i" ::: "memory");
+    }
+    local_intr_restore(intr_flag);
+    return ret;
+}
+
+int
+cow_resolve_write(struct mm_struct *mm, uintptr_t addr)
+{
+    if (mm == NULL || !USER_ACCESS(addr, addr + 1)) {
+        return -E_FAULT;
+    }
+    lock_mm(mm);
+    int ret = cow_resolve_locked(mm, addr);
+    unlock_mm(mm);
+    return ret;
+}
+
+int
+user_write_begin(struct mm_struct *mm, uintptr_t addr, size_t len)
+{
+    if (len == 0 || len > (uintptr_t)-1 - addr ||
+        (mm != NULL && (current == NULL || current->mm != mm))) {
+        return -E_FAULT;
+    }
+    lock_mm(mm);
+    if (!user_mem_check(mm, addr, len, 1)) {
+        unlock_mm(mm);
+        return -E_FAULT;
+    }
+    if (mm != NULL) {
+        for (uintptr_t va = ROUNDDOWN(addr, PGSIZE); va < addr + len; va += PGSIZE) {
+            pte_t *pte;
+            int ret = cow_lookup(mm, va, &pte);
+            if (ret == 0 && pte != NULL && !(*pte & PTE_W)) {
+                ret = cow_resolve_locked(mm, va);
+            }
+            if (ret != 0 || pte == NULL) {
+                unlock_mm(mm);
+                return ret != 0 ? ret : -E_FAULT;
+            }
+        }
+    }
+    return 0; /* Keep mm locked through the final checked copy. */
+}
+
+bool
+copy_to_user_prepared(struct mm_struct *mm, void *dst, const void *src, size_t len)
+{
+    uintptr_t addr = (uintptr_t)dst;
+    if (len == 0 || len > (uintptr_t)-1 - addr ||
+        (mm != NULL && (current == NULL || current->mm != mm)) ||
+        !user_mem_check(mm, addr, len, 1)) {
+        return 0;
+    }
+    bool executable = 0;
+    if (mm != NULL) {
+        for (uintptr_t va = ROUNDDOWN(addr, PGSIZE); va < addr + len; va += PGSIZE) {
+            pte_t *pte;
+            if (cow_lookup(mm, va, &pte) != 0 || pte == NULL || !(*pte & PTE_W) ||
+                (*pte & PTE_COW)) {
+                return 0;
+            }
+            executable |= !!(*pte & PTE_X);
+        }
+    }
+    memcpy(dst, src, len);
+    if (executable) {
+        asm volatile("fence.i" ::: "memory");
+    }
+    return 1;
+}
+
+void
+user_write_end(struct mm_struct *mm)
+{
+    unlock_mm(mm);
+}
 
 void exit_mmap(struct mm_struct *mm)
 {
@@ -235,12 +529,21 @@ bool copy_from_user(struct mm_struct *mm, void *dst, const void *src, size_t len
 
 bool copy_to_user(struct mm_struct *mm, void *dst, const void *src, size_t len)
 {
+#if LAB5_COW
+    if (user_write_begin(mm, (uintptr_t)dst, len) != 0) {
+        return 0;
+    }
+    bool ok = copy_to_user_prepared(mm, dst, src, len);
+    user_write_end(mm);
+    return ok;
+#else
     if (!user_mem_check(mm, (uintptr_t)dst, len, 1))
     {
         return 0;
     }
     memcpy(dst, src, len);
     return 1;
+#endif
 }
 
 // vmm_init - initialize virtual memory management

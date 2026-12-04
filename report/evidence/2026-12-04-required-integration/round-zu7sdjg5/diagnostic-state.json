@@ -1,0 +1,16 @@
+{
+  "required_integration_passed": false,
+  "challenge_baseline_created": false,
+  "COW_started": false,
+  "source_sha256": "571507f716011806b23e2ddac208840d2c97fec639ec67195812b09e9572ba20",
+  "source_files": 96,
+  "changed_this_round": [
+    "kern/init/init.c",
+    "tools/grade.sh"
+  ],
+  "remote_and_head": [
+    "091714fca5d4db8aad260f50c8d43d364bdafb74",
+    "091714fca5d4db8aad260f50c8d43d364bdafb74"
+  ],
+  "original_grade_criteria_preserved": true
+}

@@ -1,0 +1,595 @@
+--- /home/lhl/os2026-lab5/report/evidence/2026-12-04-cow/increment-2412351/required-baseline/kern/mm/mmu.h	2026-11-23 16:42:27.374581889 +0800
++++ /home/lhl/os2026-lab5/code/kern/mm/mmu.h	2026-12-04 12:06:57.270885848 +0800
+@@ -79,6 +79,8 @@
+ #define PTE_A 0x040    // Accessed
+ #define PTE_D 0x080    // Dirty
+ #define PTE_SOFT 0x300 // Reserved for Software
++/* Lab5 COW challenge 2412351: mapping-local software bit, never a PPN bit. */
++#define PTE_COW 0x100
+ 
+ #define PAGE_TABLE_DIR (PTE_V)
+ #define READ_ONLY (PTE_R | PTE_V)
+--- /home/lhl/os2026-lab5/report/evidence/2026-12-04-cow/increment-2412351/required-baseline/kern/mm/vmm.c	2026-12-04 09:53:29.520035744 +0800
++++ /home/lhl/os2026-lab5/code/kern/mm/vmm.c	2026-12-04 12:17:53.560640440 +0800
+@@ -7,6 +7,7 @@
+ #include <pmm.h>
+ #include <riscv.h>
+ #include <kmalloc.h>
++#include <proc.h>
+ 
+ /*
+   vmm design include two parts: mm_struct (mm) & vma_struct (vma)
+@@ -230,6 +231,275 @@
+ 
+ 
+ 
++/* Lab5 COW challenge 2412351. A journal entry borrows a source PTE/Page;
++ * only the child's actual leaf owns the extra page reference. */
++struct cow_fork_entry {
++    list_entry_t link;
++    pte_t *source;
++    pte_t original;
++    uintptr_t va;
++    struct Page *page;
++    bool cow;
++};
++
++/* Zero means a supported walk, including a hole. Reject large leaves and
++ * swapped/software-only entries rather than interpreting them as tables. */
++static int cow_lookup(struct mm_struct *mm, uintptr_t va, pte_t **out)
++{
++    *out = NULL;
++    if (mm == NULL || mm->pgdir == NULL || !USER_ACCESS(va, va + 1)) {
++        return -E_FAULT;
++    }
++    pde_t entry = mm->pgdir[PDX1(va)];
++    for (int level = 1; level >= 0; level--) {
++        if (!(entry & PTE_V)) {
++            return entry == 0 ? 0 : -E_FAULT;
++        }
++        if (entry & (PTE_R | PTE_W | PTE_X | PTE_COW)) {
++            return -E_FAULT;
++        }
++        uintptr_t pa = PDE_ADDR(entry);
++        if (PPN(pa) < nbase || PPN(pa) >= npage) {
++            return -E_FAULT;
++        }
++        pte_t *table = KADDR(pa);
++        if (level == 1) {
++            entry = table[PDX0(va)];
++        }
++        else {
++            pte_t *leaf = &table[PTX(va)];
++            if (!(*leaf & PTE_V)) {
++                return *leaf == 0 ? 0 : -E_FAULT;
++            }
++            if (!(*leaf & PTE_U) || !(*leaf & (PTE_R | PTE_X)) ||
++                ((*leaf & PTE_W) && !(*leaf & PTE_R)) ||
++                ((*leaf & PTE_COW) && ((*leaf & PTE_W) || !(*leaf & PTE_R))) ||
++                (*leaf & PTE_G) || (*leaf >> 54)) {
++                return -E_FAULT;
++            }
++            pa = PTE_ADDR(*leaf);
++            if (PPN(pa) < nbase || PPN(pa) >= npage ||
++                PageReserved(pa2page(pa)) || PageProperty(pa2page(pa)) ||
++                page_ref(pa2page(pa)) <= 0) {
++                return -E_FAULT;
++            }
++            *out = leaf;
++        }
++    }
++    return 0;
++}
++
++void cow_fork_init(struct cow_fork_tx *tx)
++{
++    tx->from = NULL;
++    tx->locked = 0;
++    list_init(&tx->entries);
++}
++
++void cow_fork_finish(struct cow_fork_tx *tx)
++{
++    while (!list_empty(&tx->entries)) {
++        struct cow_fork_entry *e = to_struct(list_next(&tx->entries),
++                                            struct cow_fork_entry, link);
++        list_del(&e->link);
++        kfree(e);
++    }
++    if (tx->locked) {
++        unlock_mm(tx->from);
++    }
++    cow_fork_init(tx);
++}
++
++int dup_mmap_cow(struct mm_struct *to, struct mm_struct *from, struct cow_fork_tx *tx)
++{
++    assert(to != NULL && from != NULL && to != from && !tx->locked);
++    assert(to->pgdir != NULL && list_empty(&to->mmap_list) && mm_count(to) == 0);
++    lock_mm(from);
++    tx->from = from;
++    tx->locked = 1;
++    list_entry_t *le = &from->mmap_list;
++    while ((le = list_next(le)) != &from->mmap_list) {
++        struct vma_struct *vma = le2vma(le, list_link);
++        if ((vma->vm_start & (PGSIZE - 1)) || (vma->vm_end & (PGSIZE - 1))) {
++            return -E_INVAL;
++        }
++        struct vma_struct *copy = vma_create(vma->vm_start, vma->vm_end, vma->vm_flags);
++        if (copy == NULL) {
++            return -E_NO_MEM;
++        }
++        insert_vma_struct(to, copy); /* Own even partially populated tables. */
++        for (uintptr_t va = vma->vm_start; va < vma->vm_end; va += PGSIZE) {
++            pte_t *source;
++            int ret = cow_lookup(from, va, &source);
++            if (ret != 0) {
++                return ret;
++            }
++            if (source == NULL) {
++                continue;
++            }
++            pte_t old = *source;
++            bool eligible = !!(old & (PTE_W | PTE_COW));
++            struct Page *page = pte2page(old);
++            if ((eligible && !(vma->vm_flags & VM_WRITE)) ||
++                ((old & PTE_COW) && (old & PTE_W)) ||
++                ((old & PTE_W) && page_ref(page) != 1) ||
++                page_ref(page) == 2147483647) {
++                return -E_INVAL;
++            }
++            list_entry_t *scan = &tx->entries;
++            while ((scan = list_next(scan)) != &tx->entries) {
++                struct cow_fork_entry *prior = to_struct(scan, struct cow_fork_entry, link);
++                if (prior->page == page && (eligible || prior->cow)) {
++                    return -E_INVAL; /* Unsupported writable intra-mm alias. */
++                }
++            }
++            struct cow_fork_entry *e = kmalloc(sizeof(*e));
++            if (e == NULL) {
++                return -E_NO_MEM;
++            }
++            uint32_t flags = old & (PTE_R | PTE_W | PTE_X | PTE_U | PTE_SOFT);
++            if (eligible) {
++                flags = (flags & ~PTE_W) | PTE_COW;
++            }
++            ret = page_insert(to->pgdir, page, va, flags);
++            if (ret != 0) {
++                kfree(e);
++                return ret;
++            }
++            e->source = source;
++            e->original = old;
++            e->page = page;
++            e->va = va;
++            e->cow = eligible;
++            list_add_before(&tx->entries, &e->link);
++        }
++    }
++    return 0; /* Parent still unchanged, and tx retains the source mm lock. */
++}
++
++void cow_fork_commit(struct cow_fork_tx *tx)
++{
++    if (!tx->locked) {
++        return;
++    }
++    list_entry_t *le = &tx->entries;
++    while ((le = list_next(le)) != &tx->entries) {
++        struct cow_fork_entry *e = to_struct(le, struct cow_fork_entry, link);
++        assert((*e->source & ~(PTE_A | PTE_D)) ==
++               (e->original & ~(PTE_A | PTE_D)));
++        if (e->original & PTE_W) {
++            *e->source = (*e->source & ~PTE_W) | PTE_COW;
++            tlb_invalidate(tx->from->pgdir, e->va);
++        }
++    }
++}
++
++/* mm_lock is held. Allocation is nonblocking; serialize the ref==1 decision
++ * and replacement with local interrupts on this single-hart kernel. */
++static int cow_resolve_locked(struct mm_struct *mm, uintptr_t addr)
++{
++    struct vma_struct *vma = find_vma(mm, addr);
++    pte_t *pte;
++    if (vma == NULL || !(vma->vm_flags & VM_WRITE) ||
++        ((vma->vm_flags & VM_STACK) && addr < vma->vm_start + PGSIZE) ||
++        cow_lookup(mm, addr, &pte) != 0 || pte == NULL ||
++        !(*pte & PTE_COW) || (*pte & PTE_W)) {
++        return -E_FAULT;
++    }
++    bool intr_flag;
++    local_intr_save(intr_flag);
++    struct Page *old = pte2page(*pte), *page = old;
++    uint32_t flags = *pte & (PTE_R | PTE_X | PTE_U | PTE_SOFT | PTE_A | PTE_D);
++    flags = (flags & ~PTE_COW) | PTE_W;
++    if (page_ref(old) > 1) {
++        page = alloc_page();
++        if (page == NULL) {
++            local_intr_restore(intr_flag);
++            return -E_NO_MEM;
++        }
++        memcpy(page2kva(page), page2kva(old), PGSIZE);
++        flags &= ~(PTE_A | PTE_D);
++    }
++    int ret = page_insert(mm->pgdir, page, ROUNDDOWN(addr, PGSIZE), flags);
++    if (ret != 0 && page != old) {
++        free_page(page);
++    }
++    if (ret == 0 && page != old && (flags & PTE_X)) {
++        asm volatile("fence.i" ::: "memory");
++    }
++    local_intr_restore(intr_flag);
++    return ret;
++}
++
++int cow_resolve_write(struct mm_struct *mm, uintptr_t addr)
++{
++    if (mm == NULL || !USER_ACCESS(addr, addr + 1)) {
++        return -E_FAULT;
++    }
++    lock_mm(mm);
++    int ret = cow_resolve_locked(mm, addr);
++    unlock_mm(mm);
++    return ret;
++}
++
++int user_write_begin(struct mm_struct *mm, uintptr_t addr, size_t len)
++{
++    if (len == 0 || len > (uintptr_t)-1 - addr ||
++        (mm != NULL && (current == NULL || current->mm != mm))) {
++        return -E_FAULT;
++    }
++    lock_mm(mm);
++    if (!user_mem_check(mm, addr, len, 1)) {
++        unlock_mm(mm);
++        return -E_FAULT;
++    }
++    if (mm != NULL) {
++        for (uintptr_t va = ROUNDDOWN(addr, PGSIZE); va < addr + len; va += PGSIZE) {
++            pte_t *pte;
++            int ret = cow_lookup(mm, va, &pte);
++            if (ret == 0 && pte != NULL && !(*pte & PTE_W)) {
++                ret = cow_resolve_locked(mm, va);
++            }
++            if (ret != 0 || pte == NULL) {
++                unlock_mm(mm);
++                return ret != 0 ? ret : -E_FAULT;
++            }
++        }
++    }
++    return 0; /* Keep mm locked through the final checked copy. */
++}
++
++bool copy_to_user_prepared(struct mm_struct *mm, void *dst, const void *src, size_t len)
++{
++    uintptr_t addr = (uintptr_t)dst;
++    if (len == 0 || len > (uintptr_t)-1 - addr ||
++        (mm != NULL && (current == NULL || current->mm != mm)) ||
++        !user_mem_check(mm, addr, len, 1)) {
++        return 0;
++    }
++    bool executable = 0;
++    if (mm != NULL) {
++        for (uintptr_t va = ROUNDDOWN(addr, PGSIZE); va < addr + len; va += PGSIZE) {
++            pte_t *pte;
++            if (cow_lookup(mm, va, &pte) != 0 || pte == NULL ||
++                !(*pte & PTE_W) || (*pte & PTE_COW)) {
++                return 0;
++            }
++            executable |= !!(*pte & PTE_X);
++        }
++    }
++    memcpy(dst, src, len);
++    if (executable) {
++        asm volatile("fence.i" ::: "memory");
++    }
++    return 1;
++}
++
++void user_write_end(struct mm_struct *mm)
++{
++    unlock_mm(mm);
++}
++
+ void exit_mmap(struct mm_struct *mm)
+ {
+     assert(mm != NULL && mm_count(mm) == 0);
+@@ -259,12 +529,21 @@
+ 
+ bool copy_to_user(struct mm_struct *mm, void *dst, const void *src, size_t len)
+ {
++#if LAB5_COW
++    if (user_write_begin(mm, (uintptr_t)dst, len) != 0) {
++        return 0;
++    }
++    bool ok = copy_to_user_prepared(mm, dst, src, len);
++    user_write_end(mm);
++    return ok;
++#else
+     if (!user_mem_check(mm, (uintptr_t)dst, len, 1))
+     {
+         return 0;
+     }
+     memcpy(dst, src, len);
+     return 1;
++#endif
+ }
+ 
+ // vmm_init - initialize virtual memory management
+--- /home/lhl/os2026-lab5/report/evidence/2026-12-04-cow/increment-2412351/required-baseline/kern/mm/vmm.h	2026-11-23 16:42:27.374581889 +0800
++++ /home/lhl/os2026-lab5/code/kern/mm/vmm.h	2026-12-04 12:06:57.270885848 +0800
+@@ -9,6 +9,18 @@
+ // pre define
+ struct mm_struct;
+ 
++/* Lab5 COW challenge 2412351. Build with -DLAB5_COW=0 only for the frozen
++ * eager-copy comparison; never switch algorithms during a process lifetime. */
++#ifndef LAB5_COW
++#define LAB5_COW 1
++#endif
++
++struct cow_fork_tx {
++    struct mm_struct *from;
++    list_entry_t entries;
++    bool locked;
++};
++
+ // the virtual continuous memory area(vma), [vm_start, vm_end),
+ // addr belong to a vma means  vma.vm_start<= addr <vma.vm_end
+ struct vma_struct
+@@ -52,6 +64,14 @@
+            struct vma_struct **vma_store);
+ int mm_unmap(struct mm_struct *mm, uintptr_t addr, size_t len);
+ int dup_mmap(struct mm_struct *to, struct mm_struct *from);
++void cow_fork_init(struct cow_fork_tx *tx);
++int dup_mmap_cow(struct mm_struct *to, struct mm_struct *from, struct cow_fork_tx *tx);
++void cow_fork_commit(struct cow_fork_tx *tx);
++void cow_fork_finish(struct cow_fork_tx *tx);
++int cow_resolve_write(struct mm_struct *mm, uintptr_t addr);
++int user_write_begin(struct mm_struct *mm, uintptr_t addr, size_t len);
++bool copy_to_user_prepared(struct mm_struct *mm, void *dst, const void *src, size_t len);
++void user_write_end(struct mm_struct *mm);
+ void exit_mmap(struct mm_struct *mm);
+ uintptr_t get_unmapped_area(struct mm_struct *mm, size_t len);
+ int mm_brk(struct mm_struct *mm, uintptr_t addr, size_t len);
+--- /home/lhl/os2026-lab5/report/evidence/2026-12-04-cow/increment-2412351/required-baseline/kern/process/proc.c	2026-12-04 10:19:46.697229531 +0800
++++ /home/lhl/os2026-lab5/code/kern/process/proc.c	2026-12-04 12:08:46.559419665 +0800
+@@ -385,7 +385,7 @@
+ 
+ //lab5 function3 2412351 update copy_mm
+ static int
+-copy_mm(uint32_t clone_flags, struct proc_struct *proc)
++copy_mm(uint32_t clone_flags, struct proc_struct *proc, struct cow_fork_tx *tx)
+ {
+     struct mm_struct *old = current->mm;
+     assert(proc->mm == NULL);
+@@ -410,10 +410,16 @@
+         mm_destroy(mm);
+         return ret;
+     }
++#if LAB5_COW
++    /* COW challenge 2412351: keep parent permissions unchanged until publish. */
++    ret = dup_mmap_cow(mm, old, tx);
++#else
+     lock_mm(old);
+     ret = dup_mmap(mm, old);
+     unlock_mm(old);
++#endif
+     if (ret != 0) {
++        cow_fork_finish(tx);
+         /* dup_mmap registers each VMA before copying its pages, so even a
+          * partially filled or empty new table is owned by this unpublished mm. */
+         exit_mmap(mm);
+@@ -652,15 +658,48 @@
+             }
+         }
+         if (zombie != NULL) {
++#if LAB5_COW
++            /* COW integration 2412351; preserve 2412181's wait/reap policy.
++             * Prepare pages outside the interrupt critical section, then
++             * revalidate the same child before copying and consuming it. */
++            struct mm_struct *write_mm = current->mm;
++            bool prepared = 0;
++            if (code_store != NULL) {
++                int zombie_pid = zombie->pid;
++                local_intr_restore(intr_flag);
++                if (user_write_begin(write_mm, (uintptr_t)code_store, sizeof(*code_store)) != 0) {
++                    return -E_INVAL;
++                }
++                local_intr_save(intr_flag);
++                struct proc_struct *same = find_proc(zombie_pid);
++                if (same != zombie || same->parent != current || same->state != PROC_ZOMBIE) {
++                    local_intr_restore(intr_flag);
++                    user_write_end(write_mm);
++                    continue;
++                }
++                if (!copy_to_user_prepared(write_mm, code_store, &zombie->exit_code, sizeof(*code_store))) {
++                    local_intr_restore(intr_flag);
++                    user_write_end(write_mm);
++                    return -E_INVAL;
++                }
++                prepared = 1;
++            }
++#else
+             /* Copy first: an invalid destination must not consume a child. */
+             if (code_store != NULL &&
+                 !copy_to_user(current->mm, code_store, &zombie->exit_code, sizeof(*code_store))) {
+                 local_intr_restore(intr_flag);
+                 return -E_INVAL;
+             }
++#endif
+             unhash_proc(zombie);
+             remove_links(zombie);
+             local_intr_restore(intr_flag);
++#if LAB5_COW
++            if (prepared) {
++                user_write_end(write_mm);
++            }
++#endif
+             put_kstack(zombie);
+             kfree(zombie);
+             return 0;
+@@ -692,6 +731,9 @@
+ int
+ do_fork(uint32_t clone_flags, uintptr_t stack, struct trapframe *tf)
+ {
++    /* COW challenge 2412351: transaction also covers the late process limit. */
++    struct cow_fork_tx tx;
++    cow_fork_init(&tx);
+     if (current == NULL || tf == NULL) {
+         return -E_INVAL;
+     }
+@@ -713,7 +755,7 @@
+     if (ret != 0) {
+         goto failed_proc;
+     }
+-    ret = copy_mm(clone_flags, proc);
++    ret = copy_mm(clone_flags, proc, &tx);
+     if (ret != 0) {
+         goto failed_stack;
+     }
+@@ -727,15 +769,18 @@
+         ret = -E_NO_FREE_PROC;
+         goto failed_mm;
+     }
++    cow_fork_commit(&tx); /* No allocation/failure after parent write protection. */
+     proc->pid = get_pid();
+     hash_proc(proc);
+     set_links(proc);
+     wakeup_proc(proc);
+     int pid = proc->pid;
+     local_intr_restore(intr_flag);
++    cow_fork_finish(&tx);
+     return pid;
+ 
+ failed_mm:
++    cow_fork_finish(&tx);
+     if (proc->mm != NULL) {
+         struct mm_struct *mm = proc->mm;
+         lock_mm(mm);
+@@ -748,6 +793,7 @@
+         }
+     }
+ failed_stack:
++    cow_fork_finish(&tx);
+     put_kstack(proc);
+ failed_proc:
+     kfree(proc);
+--- /home/lhl/os2026-lab5/report/evidence/2026-12-04-cow/increment-2412351/required-baseline/kern/trap/trap.c	2026-11-23 22:44:16.138750439 +0800
++++ /home/lhl/os2026-lab5/code/kern/trap/trap.c	2026-12-04 12:17:53.560640440 +0800
+@@ -140,9 +140,25 @@
+         return;
+     }
+ 
+-    /* No COW/page-fault recovery is implemented in module one. Unexpected
+-     * user faults go through the process owner's exit interface, not a
+-     * fabricated syscall or an unconditional return to the faulting PC. */
++    /* Lab5 COW challenge 2412351: only a validated U-mode write page fault.
++     * Kernel copies prepare their destination explicitly; arbitrary S faults
++     * remain fatal. Leave epc unchanged to retry the original store/AMO. */
++#if LAB5_COW
++    if (tf->cause == CAUSE_STORE_PAGE_FAULT && !trap_in_kernel(tf) &&
++        current != NULL && current->mm != NULL) {
++        int ret = cow_resolve_write(current->mm, tf->tval);
++        if (ret == 0) {
++            return;
++        }
++        if (ret == -E_NO_MEM) {
++            do_exit(ret);
++            panic("COW out-of-memory exit returned");
++        }
++    }
++#endif
++
++    /* Faults not accepted by the COW challenge keep the original module-one
++     * policy: reject the user access or diagnose a fatal kernel exception. */
+     print_trapframe(tf);
+     if (!trap_in_kernel(tf) && current != NULL) {
+         do_exit(-E_KILLED);
+--- /dev/null	2026-12-04 09:06:59.778656605 +0800
++++ /home/lhl/os2026-lab5/code/user/cowtest.c	2026-12-04 12:09:50.808985321 +0800
+@@ -0,0 +1,83 @@
++/* Lab5 COW challenge tests, Li Hualian 2412351. Real U-mode instructions. */
++#include <stdio.h>
++#include <ulib.h>
++#include <error.h>
++
++static volatile int data[1024] __attribute__((aligned(4096)));
++static volatile int status_page[1024] __attribute__((aligned(4096)));
++static const unsigned ro_page[1024] __attribute__((aligned(4096))) = {0x12345678};
++
++static void private_writes(void)
++{
++    data[0] = 11; /* Warm a writable translation before fork. */
++    int pid = fork(), code;
++    assert(pid >= 0);
++    if (pid == 0) {
++        assert(data[0] == 11);
++        data[0] = 22;
++        int grand = fork();
++        assert(grand >= 0);
++        if (grand == 0) {
++            int increment = 1, old;
++            asm volatile("amoadd.w %0, %2, (%1)"
++                         : "=r"(old) : "r"(&data[0]), "r"(increment) : "memory");
++            assert(old == 22 && data[0] == 23);
++            exit(31);
++        }
++        assert(waitpid(grand, &code) == 0 && code == 31);
++        assert(data[0] == 22);
++        data[0] = 24;
++        exit(32);
++    }
++    data[0] = 33; /* Parent write must not reach the child's shared frame. */
++    assert(waitpid(pid, &code) == 0 && code == 32);
++    assert(data[0] == 33);
++    cprintf("COW USER PASS: parent/child writes, repeated fork, real AMO\n");
++}
++
++static void checked_copyout(void)
++{
++    status_page[0] = 0x13579;
++    int holder = fork(), code;
++    assert(holder >= 0);
++    if (holder == 0) {
++        for (;;) assert(status_page[0] == 0x13579);
++    }
++    int target = fork();
++    assert(target >= 0);
++    if (target == 0) exit(0x2468);
++    assert(waitpid(target, (int *)0xC0000000) != 0);
++    assert(waitpid(target, (int *)&status_page[0]) == 0);
++    assert(status_page[0] == 0x2468);
++    /* Give the surviving child time to detect any write into the shared page. */
++    yield();yield();
++    assert(kill(holder) == 0);
++    assert(waitpid(holder, &code) == 0 && code == -E_KILLED);
++    cprintf("COW USER PASS: kernel wait copyout isolation, bad pointer preserves child\n");
++}
++
++static void protection(void)
++{
++    int pid = fork(), code;
++    assert(pid >= 0);
++    if (pid == 0) {
++        asm volatile("sw zero, 0(%0)" : : "r"(ro_page) : "memory");
++        exit(77);
++    }
++    assert(waitpid(pid, &code) == 0 && code == -E_KILLED);
++    assert(ro_page[0] == 0x12345678);
++    pid = fork();assert(pid >= 0);
++    if (pid == 0) {
++        asm volatile("sw zero, 0(zero)" : : : "memory");
++        exit(78);
++    }
++    assert(waitpid(pid, &code) == 0 && code == -E_KILLED);
++    cprintf("COW USER PASS: genuine read-only and unmapped writes remain denied\n");
++}
++
++int main(void)
++{
++    private_writes();checked_copyout();protection();
++    cprintf("cowtest pass.\n");
++    return 0;
++}

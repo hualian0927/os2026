@@ -9,6 +9,18 @@
 // pre define
 struct mm_struct;
 
+/* Lab5 COW challenge 2412351. Build with -DLAB5_COW=0 only for the frozen
+ * eager-copy comparison; never switch algorithms during a process lifetime. */
+#ifndef LAB5_COW
+#define LAB5_COW 1
+#endif
+
+struct cow_fork_tx {
+    struct mm_struct *from;
+    list_entry_t entries;
+    bool locked;
+};
+
 // the virtual continuous memory area(vma), [vm_start, vm_end),
 // addr belong to a vma means  vma.vm_start<= addr <vma.vm_end
 struct vma_struct
@@ -52,6 +64,14 @@ int mm_map(struct mm_struct *mm, uintptr_t addr, size_t len, uint32_t vm_flags,
            struct vma_struct **vma_store);
 int mm_unmap(struct mm_struct *mm, uintptr_t addr, size_t len);
 int dup_mmap(struct mm_struct *to, struct mm_struct *from);
+void cow_fork_init(struct cow_fork_tx *tx);
+int dup_mmap_cow(struct mm_struct *to, struct mm_struct *from, struct cow_fork_tx *tx);
+void cow_fork_commit(struct cow_fork_tx *tx);
+void cow_fork_finish(struct cow_fork_tx *tx);
+int cow_resolve_write(struct mm_struct *mm, uintptr_t addr);
+int user_write_begin(struct mm_struct *mm, uintptr_t addr, size_t len);
+bool copy_to_user_prepared(struct mm_struct *mm, void *dst, const void *src, size_t len);
+void user_write_end(struct mm_struct *mm);
 void exit_mmap(struct mm_struct *mm);
 uintptr_t get_unmapped_area(struct mm_struct *mm, size_t len);
 int mm_brk(struct mm_struct *mm, uintptr_t addr, size_t len);

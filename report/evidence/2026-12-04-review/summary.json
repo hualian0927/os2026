@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-04",
+  "scope": "format/report review plus reproducibility repairs to isolated test support",
+  "source_manifest": "source-after.json",
+  "format_token_check": "format-verification.json",
+  "original_grading_files_unchanged": {
+    "tools/test_lab5.c": true,
+    "tools/test_lab5.h": true,
+    "tools/inject.py": true
+  },
+  "latest_grade": {
+    "score": "130/130",
+    "qemu": "8.2.2",
+    "log": "live-xq6bmjvv/formal-grade.log"
+  },
+  "retained_grade_failure": {
+    "score": "123/130",
+    "reason": "exit parent/child character output interleaving; exit code and resource checks passed",
+    "log": "../2026-12-04-cow/increment-2412351/full-grade-sn03jzdw/grade.log",
+    "fixed_by_format_review": false
+  },
+  "dirty_cow": {
+    "scope": "controlled stale-pin counterexample/fix, NOT Linux CVE reproduction",
+    "O0": true,
+    "O2": true,
+    "summary": "../2026-12-04-final/dirty-cow-99xmale9/summary.json"
+  },
+  "regression_attempts": "regressions.json",
+  "final_module_one": "../2026-11-23-module-one/run-g1zvs8uv/summary.json",
+  "final_timer": "../2026-11-23-module-one/run-urdyio2e/summary.json",
+  "live_hello_cow_exec": "live-csd1txhw/screenshots.json",
+  "dual_gdb": "../2026-12-04-dual-gdb/round-9xjb4jt8/dual-summary.json",
+  "dual_gdb_scope": "archived QEMU4.1.1 and matching pre-finalization binaries; not rerun on current QEMU8",
+  "remaining": [
+    "Git commit/push not performed in this review",
+    "Historical per-member tool/model or original early dialogue not recorded; not invented",
+    "Occasional original grading line-match failure on interleaved console output remains documented"
+  ],
+  "guide_functions": "guide-function-locations.json",
+  "sync": "sync.json",
+  "exit_range": "../2026-12-04-module-three/exit-checks-pnaxh7mc/summary.json"
+}

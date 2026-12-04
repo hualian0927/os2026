@@ -1,0 +1,30 @@
+{
+  "scope": "正式hello在匹配QEMU4.1.1上的真实双重GDB；默认8.2.2仍失败",
+  "preconditions": "formal-preconditions.json",
+  "default_failure": "formal-default.log",
+  "formal_QEMU4": "formal-debug-qemu4.log",
+  "match": "source-symbol-match.json",
+  "build_id": "qemu-build-id.txt",
+  "host": "host.log",
+  "guest": "guest.log",
+  "console": "qemu-console.log",
+  "host_commands": "host-commands.json",
+  "guest_commands": "guest-commands.json",
+  "screenshots_and_hashes": "dual-summary.json",
+  "source_unchanged": "production-preservation.json",
+  "disassembly": "selected-disassembly.txt",
+  "exact_binaries": "artifacts/",
+  "actual_failed_attempts": [
+    "failed-first-attempt/",
+    "failed-second-attempt/",
+    "failed-third-attempt/",
+    "failed-fourth-attempt/"
+  ],
+  "previous_success": "successful-first-run/",
+  "guide": "../../../系统调用双重GDB调试与答辩说明.md",
+  "production_changed": false,
+  "commit": false,
+  "push": false,
+  "public_dialogue": "公开对话归档.json",
+  "dialogue_round": 5
+}

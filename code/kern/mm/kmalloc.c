@@ -193,6 +193,49 @@ static void slob_free(void *block, int size)
 	spin_unlock_irqrestore(&slob_lock, flags);
 }
 
+/* Lab5 mandatory integration 2412351: return fully unused backing pages.
+ * Coalescing may create a free block spanning several pages. Retain only its
+ * partial-page ends, and unlink every released header before freeing memory.
+ * Call after kfree, not while registering a newly allocated SLOB arena page. */
+static void
+slob_reclaim_empty_pages(void)
+{
+    unsigned long flags;
+    spin_lock_irqsave(&slob_lock, flags);
+    slob_t *prev = &arena, *cur = arena.next;
+    while (cur != &arena) {
+        uintptr_t start = (uintptr_t)cur;
+        uintptr_t end = start + cur->units * SLOB_UNIT;
+        uintptr_t first = ROUNDUP(start, PAGE_SIZE);
+        uintptr_t last = ROUNDDOWN(end, PAGE_SIZE);
+        if (first >= last) {
+            prev = cur;
+            cur = cur->next;
+            continue;
+        }
+
+        slob_t *next = cur->next;
+        if (last < end) {
+            slob_t *tail = (slob_t *)last;
+            tail->units = (end - last) / SLOB_UNIT;
+            tail->next = next;
+            next = tail;
+        }
+        if (start < first) {
+            cur->units = (first - start) / SLOB_UNIT;
+            cur->next = next;
+            prev = cur;
+        } else {
+            prev->next = next;
+            if (slobfree == cur)
+                slobfree = prev;
+        }
+        free_pages(kva2page((void *)first), (last - first) / PAGE_SIZE);
+        cur = prev->next;
+    }
+    spin_unlock_irqrestore(&slob_lock, flags);
+}
+
 void slob_init(void)
 {
 	cprintf("use SLOB allocator\n");
@@ -283,14 +326,16 @@ void kfree(void *block)
 				spin_unlock_irqrestore(&block_lock, flags);
 				__slob_free_pages((unsigned long)block, bb->order);
 				slob_free(bb, sizeof(bigblock_t));
-				return;
+                                slob_reclaim_empty_pages();
+                                return;
 			}
 		}
 		spin_unlock_irqrestore(&block_lock, flags);
 	}
 
 	slob_free((slob_t *)block - 1, 0);
-	return;
+        slob_reclaim_empty_pages();
+        return;
 }
 
 unsigned int ksize(const void *block)

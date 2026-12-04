@@ -1,0 +1,5 @@
+Evidence: /home/lhl/os2026-lab5/report/evidence/2026-12-04-foundation-finish/printer-lk_myxmg
+PASS active Sv39 printer -O0
+PASS active Sv39 printer -O2
+PASS current Sv39 check / real load-store
+PASS current Sv39 check / real load-store

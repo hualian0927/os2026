@@ -39,6 +39,13 @@ sys_yield(void) {
     return syscall(SYS_yield, 0, 0, 0, 0, 0);
 }
 
+//lab5 function1 2412351: user memory is validated by sys_exec/do_execve.
+int
+sys_exec(const char *name, size_t len, unsigned char *binary, size_t size)
+{
+    return syscall(SYS_exec, (uintptr_t)name, len, (uintptr_t)binary, size, 0);
+}
+
 int
 sys_kill(int64_t pid) {
     return syscall(SYS_kill, (uint64_t)pid, 0, 0, 0, 0);

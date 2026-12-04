@@ -1,0 +1,39 @@
+{
+  "make-clean": {
+    "command": [
+      "make",
+      "clean"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "elapsed_seconds": 0.115
+  },
+  "make": {
+    "command": [
+      "make",
+      "-j2"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "elapsed_seconds": 0.967
+  },
+  "make-qemu": {
+    "command": [
+      "make",
+      "qemu"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "elapsed_seconds": 0.164
+  },
+  "make-grade": {
+    "command": [
+      "make",
+      "grade",
+      "GRADE_TMP=/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work"
+    ],
+    "returncode": 2,
+    "timeout": false,
+    "elapsed_seconds": 20.331
+  }
+}

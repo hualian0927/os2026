@@ -1,0 +1,119 @@
+{
+  ".badarg.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".badsegment.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".divzero.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".exit.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".faultread.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".faultreadkernel.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".forktest.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".hello.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".pgdir.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".softint.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".spin.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".testbss.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  },
+  ".yield.log": {
+    "page_fault_cause15": true,
+    "boot_check_passed": false,
+    "create_passed": false,
+    "syscall_passed": false,
+    "control_passed": false,
+    "users_entered": false,
+    "all_reaped": false
+  }
+}

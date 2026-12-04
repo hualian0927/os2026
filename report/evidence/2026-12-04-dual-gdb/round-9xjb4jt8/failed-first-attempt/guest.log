@@ -1,0 +1,104 @@
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+Copyright (C) 2024 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+Type "show copying" and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
+Type "show configuration" for configuration details.
+For bug reporting instructions, please see:
+<https://www.gnu.org/software/gdb/bugs/>.
+Find the GDB manual and other documentation resources online at:
+    <http://www.gnu.org/software/gdb/documentation/>.
+
+For help, type "help".
+Type "apropos word" to search for commands related to "word"...
+Reading symbols from bin/kernel...
+(gdb) set pagination off
+(gdb) set confirm off
+(gdb) set width 0
+(gdb) set style enabled off
+(gdb) set architecture riscv:rv64
+The target architecture is set to "riscv:rv64".
+(gdb) target remote 127.0.0.1:36189
+Remote debugging using 127.0.0.1:36189
+0x0000000000001000 in ?? ()
+(gdb) add-symbol-file obj/__user_hello.out
+add symbol table from file "obj/__user_hello.out"
+Reading symbols from obj/__user_hello.out...
+(gdb) info functions syscall
+All functions matching regular expression "syscall":
+
+File kern/syscall/syscall.c:
+131:	void syscall(void);
+51:	static bool syscall_user_range(uintptr_t, size_t, bool);
+(gdb) hbreak *0x800094
+Hardware assisted breakpoint 1 at 0x800094: file user/libs/syscall.c, line 15.
+(gdb) continue
+Continuing.
+
+Breakpoint 1, syscall (arg4=0, arg3=0, arg2=0, arg1=0, arg0=0, num=18) at user/libs/syscall.c:15
+15	    asm volatile ("ecall"
+(gdb) p current->pid
+Cannot access memory at address 0xffffffffc029c3f8
+(gdb) p/x current->mm
+Cannot access memory at address 0xffffffffc029c3f8
+(gdb) x/3i $pc
+=> 0x800094 <sys_getpid+12>:	ecall
+   0x800098 <sys_getpid+16>:	sext.w	a0,a0
+   0x80009a <sys_getpid+18>:	ret
+(gdb) info registers pc sp a0 a1 a2 a3 a4 a5 sepc scause sstatus sscratch
+pc             0x800094	0x800094 <sys_getpid+12>
+sp             0x7fffffe0	0x7fffffe0
+a0             0x12	18
+a1             0x0	0
+a2             0x0	0
+a3             0x0	0
+a4             0x0	0
+a5             0x0	0
+sepc           Could not fetch register "sepc"; remote failure reply '14'
+scause         Could not fetch register "scause"; remote failure reply '14'
+sstatus        Could not fetch register "sstatus"; remote failure reply '14'
+sscratch       Could not fetch register "sscratch"; remote failure reply '14'
+(gdb) si
+sys_getpid () at user/libs/syscall.c:19
+19	    return (int)(int64_t)r0;
+(gdb) hbreak *0xffffffffc0205b1a
+Hardware assisted breakpoint 2 at 0xffffffffc0205b1a: file kern/syscall/syscall.c, line 132.
+(gdb) continue
+Continuing.
+
+Breakpoint 2, syscall () at kern/syscall/syscall.c:132
+132	    assert(current != NULL && current->tf != NULL);
+(gdb) x/3i $pc
+=> 0xffffffffc0205b1a <syscall>:	addi	sp,sp,-64
+   0xffffffffc0205b1c <syscall+2>:	sd	ra,56(sp)
+   0xffffffffc0205b1e <syscall+4>:	sd	s0,48(sp)
+(gdb) p current->pid
+$1 = 2
+(gdb) p/x *current->tf
+$2 = {gpr = {zero = 0x0, ra = 0x800032, sp = 0x7ffffef0, gp = 0x0, tp = 0x0, t0 = 0x0, t1 = 0x7fffffa8, t2 = 0x0, s0 = 0x7fffff84, s1 = 0x7fffff84, a0 = 0x1e, a1 = 0x49, a2 = 0x0, a3 = 0x0, a4 = 0x0, a5 = 0x0, a6 = 0x0, a7 = 0x0, s2 = 0x800026, s3 = 0x25, s4 = 0x7fffffa8, s5 = 0x800660, s6 = 0x55, s7 = 0x0, s8 = 0x800638, s9 = 0x0, s10 = 0x0, s11 = 0x0, t3 = 0x0, t4 = 0x0, t5 = 0x0, t6 = 0x0}, status = 0x40020, epc = 0x8000ac, tval = 0x0, cause = 0x8}
+(gdb) bt 4
+#0  syscall () at kern/syscall/syscall.c:132
+#1  0xffffffffc0200c70 in exception_handler (tf=<optimized out>) at kern/trap/trap.c:139
+#2  0xffffffffc0200d1a in trap_dispatch (tf=<optimized out>) at kern/trap/trap.c:164
+#3  trap (tf=<optimized out>) at kern/trap/trap.c:188
+(More stack frames follow...)
+(gdb) hbreak *0xffffffffc0200e36
+Hardware assisted breakpoint 3 at 0xffffffffc0200e36: file kern/trap/trapentry.S, line 132.
+(gdb) continue
+Continuing.
+
+Breakpoint 3, __trapret () at kern/trap/trapentry.S:132
+132	    sret
+(gdb) x/i $pc
+=> 0xffffffffc0200e36 <__trapret+90>:	sret
+(gdb) info registers pc sp a0 sepc scause sstatus sscratch
+pc             0xffffffffc0200e36	0xffffffffc0200e36 <__trapret+90>
+sp             0x7ffffef0	0x7ffffef0
+a0             0x0	0
+sepc           0x8000ac	8388780
+scause         0x8	8
+sstatus        0x40020	262176
+sscratch       0xffffffffc04a3000	-1068879872
+(gdb) 

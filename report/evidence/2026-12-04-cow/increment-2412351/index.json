@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-04",
+  "author": "李华濂 2412351",
+  "base_head": "091714fca5d4db8aad260f50c8d43d364bdafb74",
+  "no_commit_or_push": true,
+  "source_after": "cow-source-after.json",
+  "diff": "cow-vs-required-baseline.diff",
+  "mandatory_baseline": "baseline.json",
+  "preservation": "preservation.json",
+  "metadata_tests": "checks-hk_4mg9j/summary.json",
+  "real_user": "real-user-eu0prehv/summary.json",
+  "original_grade": "full-grade-q1vwi5h4/summary.json",
+  "original_grade_score": "130/130",
+  "qemu_formal": "4.1.1",
+  "default_8_2_2_formal_passed": false,
+  "design": "../../../COW挑战实现与验证说明.md",
+  "public_dialogue": "public-dialogue.json"
+}

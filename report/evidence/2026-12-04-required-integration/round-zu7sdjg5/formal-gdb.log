@@ -1,0 +1,27 @@
+$ gdb-multiarch -q -nx -batch -ex 'file /home/lhl/os2026-lab5/code/bin/kernel' -ex 'set architecture riscv:rv64' -ex 'target remote 127.0.0.1:34557' -ex 'hbreak kern/mm/pmm.c:617' -ex continue -ex 'info registers pc satp stvec' -ex 'p/x boot_pgdir_va[0]' -ex 'p/x ((unsigned long *)(((boot_pgdir_va[0] >> 10) << 12) + va_pa_offset))[0]' -ex 'hbreak trap' -ex continue -ex 'info registers pc sp sepc scause stval stvec' -ex 'p/x ((struct trapframe *)$a0)->cause' -ex 'p/x ((struct trapframe *)$a0)->epc' -ex 'p/x ((struct trapframe *)$a0)->tval' -ex 'p current' -ex detach
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Hardware assisted breakpoint 1 at 0xffffffffc0203092: file kern/mm/pmm.c, line 617.
+
+Breakpoint 1, check_boot_pgdir () at kern/mm/pmm.c:617
+617	    strcpy((void *)0x100, str);
+pc             0xffffffffc0203092	0xffffffffc0203092 <pmm_init+1310>
+satp           0x800000000008020b	-9223372036854250997
+stvec          0xffffffffc0200d6c	-1071641236
+$1 = 0x20127811
+$2 = 0x20127c11
+Hardware assisted breakpoint 2 at 0xffffffffc0200cea: file kern/trap/trap.c, line 177.
+
+Breakpoint 2, trap (tf=0xffffffffc020ae60) at kern/trap/trap.c:177
+177	    if (current == NULL)
+pc             0xffffffffc0200cea	0xffffffffc0200cea <trap>
+sp             0xffffffffc020ae60	0xffffffffc020ae60
+sepc           0xffffffffc0205fc8	-1071620152
+scause         0xf	15
+stval          0x100	256
+stvec          0xffffffffc0200d6c	-1071641236
+$3 = 0xf
+$4 = 0xffffffffc0205fc8
+$5 = 0x100
+$6 = (struct proc_struct *) 0x0
+[Inferior 1 (process 1) detached]

@@ -1,0 +1,725 @@
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_hello.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 2 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x0000000000001880 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x0000000000000860 0x0000000000000860  R E    0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_hello.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_hello.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+00000000008004d8 <main>:
+  8004d8:	1141                	addi	sp,sp,-16
+  8004da:	00000517          	auipc	a0,0x0
+  8004de:	14e50513          	addi	a0,a0,334 # 800628 <main+0x150>
+  8004e2:	e406                	sd	ra,8(sp)
+  8004e4:	b5dff0ef          	jal	800040 <cprintf>
+  8004e8:	bdfff0ef          	jal	8000c6 <getpid>
+  8004ec:	85aa                	mv	a1,a0
+  8004ee:	00000517          	auipc	a0,0x0
+  8004f2:	14a50513          	addi	a0,a0,330 # 800638 <main+0x160>
+  8004f6:	b4bff0ef          	jal	800040 <cprintf>
+  8004fa:	00000517          	auipc	a0,0x0
+  8004fe:	15650513          	addi	a0,a0,342 # 800650 <main+0x178>
+  800502:	b3fff0ef          	jal	800040 <cprintf>
+  800506:	60a2                	ld	ra,8(sp)
+  800508:	4501                	li	a0,0
+  80050a:	0141                	addi	sp,sp,16
+  80050c:	8082                	ret
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_testbss.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 3 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x00000000000019f0 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x00000000000009d0 0x00000000000009d0  R E    0x1000
+  LOAD           0x0000000000000000 0x0000000000801000 0x0000000000801000
+                 0x0000000000000000 0x0000000000400000  RW     0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+   02     .bss.bigarray 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_testbss.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_testbss.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000800522 <main>:
+  800522:	1141                	addi	sp,sp,-16
+  800524:	00000517          	auipc	a0,0x0
+  800528:	1e450513          	addi	a0,a0,484 # 800708 <main+0x1e6>
+  80052c:	e406                	sd	ra,8(sp)
+  80052e:	b73ff0ef          	jal	8000a0 <cprintf>
+  800532:	00001597          	auipc	a1,0x1
+  800536:	ace58593          	addi	a1,a1,-1330 # 801000 <bigarray>
+  80053a:	87ae                	mv	a5,a1
+  80053c:	4681                	li	a3,0
+  80053e:	00100637          	lui	a2,0x100
+  800542:	a029                	j	80054c <main+0x2a>
+  800544:	2685                	addiw	a3,a3,1
+  800546:	0791                	addi	a5,a5,4
+  800548:	00c68f63          	beq	a3,a2,800566 <main+0x44>
+  80054c:	4398                	lw	a4,0(a5)
+  80054e:	db7d                	beqz	a4,800544 <main+0x22>
+  800550:	00000617          	auipc	a2,0x0
+  800554:	1d860613          	addi	a2,a2,472 # 800728 <main+0x206>
+  800558:	45b9                	li	a1,14
+  80055a:	00000517          	auipc	a0,0x0
+  80055e:	1ee50513          	addi	a0,a0,494 # 800748 <main+0x226>
+  800562:	ac5ff0ef          	jal	800026 <__panic>
+  800566:	00001717          	auipc	a4,0x1
+  80056a:	a9a70713          	addi	a4,a4,-1382 # 801000 <bigarray>
+  80056e:	4781                	li	a5,0
+  800570:	001006b7          	lui	a3,0x100
+  800574:	c31c                	sw	a5,0(a4)
+  800576:	2785                	addiw	a5,a5,1
+  800578:	0711                	addi	a4,a4,4
+  80057a:	fed79de3          	bne	a5,a3,800574 <main+0x52>
+  80057e:	4681                	li	a3,0
+  800580:	00100737          	lui	a4,0x100
+  800584:	a029                	j	80058e <main+0x6c>
+  800586:	2685                	addiw	a3,a3,1 # 100001 <_start-0x70001f>
+  800588:	0591                	addi	a1,a1,4
+  80058a:	02e68063          	beq	a3,a4,8005aa <main+0x88>
+  80058e:	419c                	lw	a5,0(a1)
+  800590:	fed78be3          	beq	a5,a3,800586 <main+0x64>
+  800594:	00000617          	auipc	a2,0x0
+  800598:	1c460613          	addi	a2,a2,452 # 800758 <main+0x236>
+  80059c:	45d9                	li	a1,22
+  80059e:	00000517          	auipc	a0,0x0
+  8005a2:	1aa50513          	addi	a0,a0,426 # 800748 <main+0x226>
+  8005a6:	a81ff0ef          	jal	800026 <__panic>
+  8005aa:	00000517          	auipc	a0,0x0
+  8005ae:	1d650513          	addi	a0,a0,470 # 800780 <main+0x25e>
+  8005b2:	aefff0ef          	jal	8000a0 <cprintf>
+  8005b6:	00000517          	auipc	a0,0x0
+  8005ba:	20250513          	addi	a0,a0,514 # 8007b8 <main+0x296>
+  8005be:	ae3ff0ef          	jal	8000a0 <cprintf>
+  8005c2:	4501                	li	a0,0
+  8005c4:	00402797          	auipc	a5,0x402
+  8005c8:	a207ae23          	sw	zero,-1476(a5) # c02000 <bigarray+0x401000>
+  8005cc:	b31ff0ef          	jal	8000fc <exit>
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_exit.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 3 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x0000000000002004 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x0000000000000ae8 0x0000000000000ae8  R E    0x1000
+  LOAD           0x0000000000002000 0x0000000000801000 0x0000000000801000
+                 0x0000000000000004 0x0000000000000004  RW     0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+   02     .sdata.magic 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_exit.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_exit.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+000000000080056c <main>:
+  80056c:	1101                	addi	sp,sp,-32
+  80056e:	00000517          	auipc	a0,0x0
+  800572:	24a50513          	addi	a0,a0,586 # 8007b8 <main+0x24c>
+  800576:	ec06                	sd	ra,24(sp)
+  800578:	e822                	sd	s0,16(sp)
+  80057a:	b27ff0ef          	jal	8000a0 <cprintf>
+  80057e:	bd3ff0ef          	jal	800150 <fork>
+  800582:	c561                	beqz	a0,80064a <main+0xde>
+  800584:	842a                	mv	s0,a0
+  800586:	85aa                	mv	a1,a0
+  800588:	00000517          	auipc	a0,0x0
+  80058c:	27050513          	addi	a0,a0,624 # 8007f8 <main+0x28c>
+  800590:	b11ff0ef          	jal	8000a0 <cprintf>
+  800594:	08805c63          	blez	s0,80062c <main+0xc0>
+  800598:	00000517          	auipc	a0,0x0
+  80059c:	2b850513          	addi	a0,a0,696 # 800850 <main+0x2e4>
+  8005a0:	b01ff0ef          	jal	8000a0 <cprintf>
+  8005a4:	006c                	addi	a1,sp,12
+  8005a6:	8522                	mv	a0,s0
+  8005a8:	bb1ff0ef          	jal	800158 <waitpid>
+  8005ac:	e131                	bnez	a0,8005f0 <main+0x84>
+  8005ae:	4732                	lw	a4,12(sp)
+  8005b0:	00001797          	auipc	a5,0x1
+  8005b4:	a507a783          	lw	a5,-1456(a5) # 801000 <magic>
+  8005b8:	02f71c63          	bne	a4,a5,8005f0 <main+0x84>
+  8005bc:	006c                	addi	a1,sp,12
+  8005be:	8522                	mv	a0,s0
+  8005c0:	b99ff0ef          	jal	800158 <waitpid>
+  8005c4:	c529                	beqz	a0,80060e <main+0xa2>
+  8005c6:	b8dff0ef          	jal	800152 <wait>
+  8005ca:	c131                	beqz	a0,80060e <main+0xa2>
+  8005cc:	85a2                	mv	a1,s0
+  8005ce:	00000517          	auipc	a0,0x0
+  8005d2:	2fa50513          	addi	a0,a0,762 # 8008c8 <main+0x35c>
+  8005d6:	acbff0ef          	jal	8000a0 <cprintf>
+  8005da:	00000517          	auipc	a0,0x0
+  8005de:	2fe50513          	addi	a0,a0,766 # 8008d8 <main+0x36c>
+  8005e2:	abfff0ef          	jal	8000a0 <cprintf>
+  8005e6:	60e2                	ld	ra,24(sp)
+  8005e8:	6442                	ld	s0,16(sp)
+  8005ea:	4501                	li	a0,0
+  8005ec:	6105                	addi	sp,sp,32
+  8005ee:	8082                	ret
+  8005f0:	00000697          	auipc	a3,0x0
+  8005f4:	28068693          	addi	a3,a3,640 # 800870 <main+0x304>
+  8005f8:	00000617          	auipc	a2,0x0
+  8005fc:	23060613          	addi	a2,a2,560 # 800828 <main+0x2bc>
+  800600:	45ed                	li	a1,27
+  800602:	00000517          	auipc	a0,0x0
+  800606:	23e50513          	addi	a0,a0,574 # 800840 <main+0x2d4>
+  80060a:	a1dff0ef          	jal	800026 <__panic>
+  80060e:	00000697          	auipc	a3,0x0
+  800612:	29268693          	addi	a3,a3,658 # 8008a0 <main+0x334>
+  800616:	00000617          	auipc	a2,0x0
+  80061a:	21260613          	addi	a2,a2,530 # 800828 <main+0x2bc>
+  80061e:	45f1                	li	a1,28
+  800620:	00000517          	auipc	a0,0x0
+  800624:	22050513          	addi	a0,a0,544 # 800840 <main+0x2d4>
+  800628:	9ffff0ef          	jal	800026 <__panic>
+  80062c:	00000697          	auipc	a3,0x0
+  800630:	1f468693          	addi	a3,a3,500 # 800820 <main+0x2b4>
+  800634:	00000617          	auipc	a2,0x0
+  800638:	1f460613          	addi	a2,a2,500 # 800828 <main+0x2bc>
+  80063c:	45e1                	li	a1,24
+  80063e:	00000517          	auipc	a0,0x0
+  800642:	20250513          	addi	a0,a0,514 # 800840 <main+0x2d4>
+  800646:	9e1ff0ef          	jal	800026 <__panic>
+  80064a:	00000517          	auipc	a0,0x0
+  80064e:	19650513          	addi	a0,a0,406 # 8007e0 <main+0x274>
+  800652:	a4fff0ef          	jal	8000a0 <cprintf>
+  800656:	b05ff0ef          	jal	80015a <yield>
+  80065a:	b01ff0ef          	jal	80015a <yield>
+  80065e:	afdff0ef          	jal	80015a <yield>
+  800662:	af9ff0ef          	jal	80015a <yield>
+  800666:	af5ff0ef          	jal	80015a <yield>
+  80066a:	af1ff0ef          	jal	80015a <yield>
+  80066e:	aedff0ef          	jal	80015a <yield>
+  800672:	00001517          	auipc	a0,0x1
+  800676:	98e52503          	lw	a0,-1650(a0) # 801000 <magic>
+  80067a:	ac1ff0ef          	jal	80013a <exit>
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_badarg.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 2 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x0000000000001a78 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x0000000000000a58 0x0000000000000a58  R E    0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_badarg.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_badarg.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000800566 <main>:
+  800566:	1101                	addi	sp,sp,-32
+  800568:	ec06                	sd	ra,24(sp)
+  80056a:	e822                	sd	s0,16(sp)
+  80056c:	be5ff0ef          	jal	800150 <fork>
+  800570:	c169                	beqz	a0,800632 <main+0xcc>
+  800572:	842a                	mv	s0,a0
+  800574:	0aa05063          	blez	a0,800614 <main+0xae>
+  800578:	4581                	li	a1,0
+  80057a:	557d                	li	a0,-1
+  80057c:	bd7ff0ef          	jal	800152 <waitpid>
+  800580:	c93d                	beqz	a0,8005f6 <main+0x90>
+  800582:	458d                	li	a1,3
+  800584:	05fa                	slli	a1,a1,0x1e
+  800586:	8522                	mv	a0,s0
+  800588:	bcbff0ef          	jal	800152 <waitpid>
+  80058c:	c531                	beqz	a0,8005d8 <main+0x72>
+  80058e:	006c                	addi	a1,sp,12
+  800590:	8522                	mv	a0,s0
+  800592:	bc1ff0ef          	jal	800152 <waitpid>
+  800596:	e115                	bnez	a0,8005ba <main+0x54>
+  800598:	4732                	lw	a4,12(sp)
+  80059a:	67b1                	lui	a5,0xc
+  80059c:	eaf78793          	addi	a5,a5,-337 # beaf <_start-0x7f4171>
+  8005a0:	00f71d63          	bne	a4,a5,8005ba <main+0x54>
+  8005a4:	00000517          	auipc	a0,0x0
+  8005a8:	2a450513          	addi	a0,a0,676 # 800848 <main+0x2e2>
+  8005ac:	af5ff0ef          	jal	8000a0 <cprintf>
+  8005b0:	60e2                	ld	ra,24(sp)
+  8005b2:	6442                	ld	s0,16(sp)
+  8005b4:	4501                	li	a0,0
+  8005b6:	6105                	addi	sp,sp,32
+  8005b8:	8082                	ret
+  8005ba:	00000697          	auipc	a3,0x0
+  8005be:	25668693          	addi	a3,a3,598 # 800810 <main+0x2aa>
+  8005c2:	00000617          	auipc	a2,0x0
+  8005c6:	1e660613          	addi	a2,a2,486 # 8007a8 <main+0x242>
+  8005ca:	45c9                	li	a1,18
+  8005cc:	00000517          	auipc	a0,0x0
+  8005d0:	1f450513          	addi	a0,a0,500 # 8007c0 <main+0x25a>
+  8005d4:	a53ff0ef          	jal	800026 <__panic>
+  8005d8:	00000697          	auipc	a3,0x0
+  8005dc:	21068693          	addi	a3,a3,528 # 8007e8 <main+0x282>
+  8005e0:	00000617          	auipc	a2,0x0
+  8005e4:	1c860613          	addi	a2,a2,456 # 8007a8 <main+0x242>
+  8005e8:	45c5                	li	a1,17
+  8005ea:	00000517          	auipc	a0,0x0
+  8005ee:	1d650513          	addi	a0,a0,470 # 8007c0 <main+0x25a>
+  8005f2:	a35ff0ef          	jal	800026 <__panic>
+  8005f6:	00000697          	auipc	a3,0x0
+  8005fa:	1da68693          	addi	a3,a3,474 # 8007d0 <main+0x26a>
+  8005fe:	00000617          	auipc	a2,0x0
+  800602:	1aa60613          	addi	a2,a2,426 # 8007a8 <main+0x242>
+  800606:	45c1                	li	a1,16
+  800608:	00000517          	auipc	a0,0x0
+  80060c:	1b850513          	addi	a0,a0,440 # 8007c0 <main+0x25a>
+  800610:	a17ff0ef          	jal	800026 <__panic>
+  800614:	00000697          	auipc	a3,0x0
+  800618:	18c68693          	addi	a3,a3,396 # 8007a0 <main+0x23a>
+  80061c:	00000617          	auipc	a2,0x0
+  800620:	18c60613          	addi	a2,a2,396 # 8007a8 <main+0x242>
+  800624:	45bd                	li	a1,15
+  800626:	00000517          	auipc	a0,0x0
+  80062a:	19a50513          	addi	a0,a0,410 # 8007c0 <main+0x25a>
+  80062e:	9f9ff0ef          	jal	800026 <__panic>
+  800632:	00000517          	auipc	a0,0x0
+  800636:	15e50513          	addi	a0,a0,350 # 800790 <main+0x22a>
+  80063a:	a67ff0ef          	jal	8000a0 <cprintf>
+  80063e:	4429                	li	s0,10
+  800640:	347d                	addiw	s0,s0,-1
+  800642:	b13ff0ef          	jal	800154 <yield>
+  800646:	fc6d                	bnez	s0,800640 <main+0xda>
+  800648:	6531                	lui	a0,0xc
+  80064a:	eaf50513          	addi	a0,a0,-337 # beaf <_start-0x7f4171>
+  80064e:	aedff0ef          	jal	80013a <exit>
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_yield.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 2 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x0000000000001910 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x00000000000008f0 0x00000000000008f0  R E    0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_yield.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_yield.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+00000000008004ee <main>:
+  8004ee:	1101                	addi	sp,sp,-32
+  8004f0:	ec06                	sd	ra,24(sp)
+  8004f2:	e822                	sd	s0,16(sp)
+  8004f4:	e426                	sd	s1,8(sp)
+  8004f6:	e04a                	sd	s2,0(sp)
+  8004f8:	be5ff0ef          	jal	8000dc <getpid>
+  8004fc:	85aa                	mv	a1,a0
+  8004fe:	00000517          	auipc	a0,0x0
+  800502:	17a50513          	addi	a0,a0,378 # 800678 <main+0x18a>
+  800506:	b3bff0ef          	jal	800040 <cprintf>
+  80050a:	4401                	li	s0,0
+  80050c:	00000917          	auipc	s2,0x0
+  800510:	18c90913          	addi	s2,s2,396 # 800698 <main+0x1aa>
+  800514:	4495                	li	s1,5
+  800516:	bc5ff0ef          	jal	8000da <yield>
+  80051a:	bc3ff0ef          	jal	8000dc <getpid>
+  80051e:	85aa                	mv	a1,a0
+  800520:	8622                	mv	a2,s0
+  800522:	854a                	mv	a0,s2
+  800524:	2405                	addiw	s0,s0,1
+  800526:	b1bff0ef          	jal	800040 <cprintf>
+  80052a:	fe9416e3          	bne	s0,s1,800516 <main+0x28>
+  80052e:	bafff0ef          	jal	8000dc <getpid>
+  800532:	85aa                	mv	a1,a0
+  800534:	00000517          	auipc	a0,0x0
+  800538:	18c50513          	addi	a0,a0,396 # 8006c0 <main+0x1d2>
+  80053c:	b05ff0ef          	jal	800040 <cprintf>
+  800540:	00000517          	auipc	a0,0x0
+  800544:	1a050513          	addi	a0,a0,416 # 8006e0 <main+0x1f2>
+  800548:	af9ff0ef          	jal	800040 <cprintf>
+  80054c:	60e2                	ld	ra,24(sp)
+  80054e:	6442                	ld	s0,16(sp)
+  800550:	64a2                	ld	s1,8(sp)
+  800552:	6902                	ld	s2,0(sp)
+  800554:	4501                	li	a0,0
+  800556:	6105                	addi	sp,sp,32
+  800558:	8082                	ret
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_spin.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 2 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x0000000000001ad8 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x0000000000000ab8 0x0000000000000ab8  R E    0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_spin.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_spin.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+000000000080057c <main>:
+  80057c:	1141                	addi	sp,sp,-16
+  80057e:	00000517          	auipc	a0,0x0
+  800582:	20250513          	addi	a0,a0,514 # 800780 <main+0x204>
+  800586:	e406                	sd	ra,8(sp)
+  800588:	e022                	sd	s0,0(sp)
+  80058a:	b17ff0ef          	jal	8000a0 <cprintf>
+  80058e:	bd7ff0ef          	jal	800164 <fork>
+  800592:	e901                	bnez	a0,8005a2 <main+0x26>
+  800594:	00000517          	auipc	a0,0x0
+  800598:	21450513          	addi	a0,a0,532 # 8007a8 <main+0x22c>
+  80059c:	b05ff0ef          	jal	8000a0 <cprintf>
+  8005a0:	a001                	j	8005a0 <main+0x24>
+  8005a2:	842a                	mv	s0,a0
+  8005a4:	00000517          	auipc	a0,0x0
+  8005a8:	22450513          	addi	a0,a0,548 # 8007c8 <main+0x24c>
+  8005ac:	af5ff0ef          	jal	8000a0 <cprintf>
+  8005b0:	bb9ff0ef          	jal	800168 <yield>
+  8005b4:	bb5ff0ef          	jal	800168 <yield>
+  8005b8:	bb1ff0ef          	jal	800168 <yield>
+  8005bc:	00000517          	auipc	a0,0x0
+  8005c0:	23450513          	addi	a0,a0,564 # 8007f0 <main+0x274>
+  8005c4:	addff0ef          	jal	8000a0 <cprintf>
+  8005c8:	8522                	mv	a0,s0
+  8005ca:	ba1ff0ef          	jal	80016a <kill>
+  8005ce:	ed31                	bnez	a0,80062a <main+0xae>
+  8005d0:	4581                	li	a1,0
+  8005d2:	00000517          	auipc	a0,0x0
+  8005d6:	28650513          	addi	a0,a0,646 # 800858 <main+0x2dc>
+  8005da:	ac7ff0ef          	jal	8000a0 <cprintf>
+  8005de:	4581                	li	a1,0
+  8005e0:	8522                	mv	a0,s0
+  8005e2:	b85ff0ef          	jal	800166 <waitpid>
+  8005e6:	e11d                	bnez	a0,80060c <main+0x90>
+  8005e8:	4581                	li	a1,0
+  8005ea:	00000517          	auipc	a0,0x0
+  8005ee:	2a650513          	addi	a0,a0,678 # 800890 <main+0x314>
+  8005f2:	aafff0ef          	jal	8000a0 <cprintf>
+  8005f6:	00000517          	auipc	a0,0x0
+  8005fa:	2b250513          	addi	a0,a0,690 # 8008a8 <main+0x32c>
+  8005fe:	aa3ff0ef          	jal	8000a0 <cprintf>
+  800602:	60a2                	ld	ra,8(sp)
+  800604:	6402                	ld	s0,0(sp)
+  800606:	4501                	li	a0,0
+  800608:	0141                	addi	sp,sp,16
+  80060a:	8082                	ret
+  80060c:	00000697          	auipc	a3,0x0
+  800610:	26468693          	addi	a3,a3,612 # 800870 <main+0x2f4>
+  800614:	00000617          	auipc	a2,0x0
+  800618:	21c60613          	addi	a2,a2,540 # 800830 <main+0x2b4>
+  80061c:	45dd                	li	a1,23
+  80061e:	00000517          	auipc	a0,0x0
+  800622:	22a50513          	addi	a0,a0,554 # 800848 <main+0x2cc>
+  800626:	a01ff0ef          	jal	800026 <__panic>
+  80062a:	00000697          	auipc	a3,0x0
+  80062e:	1ee68693          	addi	a3,a3,494 # 800818 <main+0x29c>
+  800632:	00000617          	auipc	a2,0x0
+  800636:	1fe60613          	addi	a2,a2,510 # 800830 <main+0x2b4>
+  80063a:	45d1                	li	a1,20
+  80063c:	00000517          	auipc	a0,0x0
+  800640:	20c50513          	addi	a0,a0,524 # 800848 <main+0x2cc>
+  800644:	9e3ff0ef          	jal	800026 <__panic>
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_forktest.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 2 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x00000000000019d8 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x00000000000009b8 0x00000000000009b8  R E    0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_forktest.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_forktest.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000800554 <main>:
+  800554:	1101                	addi	sp,sp,-32
+  800556:	e822                	sd	s0,16(sp)
+  800558:	e426                	sd	s1,8(sp)
+  80055a:	ec06                	sd	ra,24(sp)
+  80055c:	4401                	li	s0,0
+  80055e:	02000493          	li	s1,32
+  800562:	bdbff0ef          	jal	80013c <fork>
+  800566:	cd05                	beqz	a0,80059e <main+0x4a>
+  800568:	06a05063          	blez	a0,8005c8 <main+0x74>
+  80056c:	2405                	addiw	s0,s0,1
+  80056e:	fe941ae3          	bne	s0,s1,800562 <main+0xe>
+  800572:	02000413          	li	s0,32
+  800576:	bc9ff0ef          	jal	80013e <wait>
+  80057a:	ed05                	bnez	a0,8005b2 <main+0x5e>
+  80057c:	347d                	addiw	s0,s0,-1
+  80057e:	fc65                	bnez	s0,800576 <main+0x22>
+  800580:	bbfff0ef          	jal	80013e <wait>
+  800584:	c12d                	beqz	a0,8005e6 <main+0x92>
+  800586:	00000517          	auipc	a0,0x0
+  80058a:	22250513          	addi	a0,a0,546 # 8007a8 <main+0x254>
+  80058e:	b13ff0ef          	jal	8000a0 <cprintf>
+  800592:	60e2                	ld	ra,24(sp)
+  800594:	6442                	ld	s0,16(sp)
+  800596:	64a2                	ld	s1,8(sp)
+  800598:	4501                	li	a0,0
+  80059a:	6105                	addi	sp,sp,32
+  80059c:	8082                	ret
+  80059e:	85a2                	mv	a1,s0
+  8005a0:	00000517          	auipc	a0,0x0
+  8005a4:	19850513          	addi	a0,a0,408 # 800738 <main+0x1e4>
+  8005a8:	af9ff0ef          	jal	8000a0 <cprintf>
+  8005ac:	4501                	li	a0,0
+  8005ae:	b79ff0ef          	jal	800126 <exit>
+  8005b2:	00000617          	auipc	a2,0x0
+  8005b6:	1c660613          	addi	a2,a2,454 # 800778 <main+0x224>
+  8005ba:	45dd                	li	a1,23
+  8005bc:	00000517          	auipc	a0,0x0
+  8005c0:	1ac50513          	addi	a0,a0,428 # 800768 <main+0x214>
+  8005c4:	a63ff0ef          	jal	800026 <__panic>
+  8005c8:	00000697          	auipc	a3,0x0
+  8005cc:	18068693          	addi	a3,a3,384 # 800748 <main+0x1f4>
+  8005d0:	00000617          	auipc	a2,0x0
+  8005d4:	18060613          	addi	a2,a2,384 # 800750 <main+0x1fc>
+  8005d8:	45b9                	li	a1,14
+  8005da:	00000517          	auipc	a0,0x0
+  8005de:	18e50513          	addi	a0,a0,398 # 800768 <main+0x214>
+  8005e2:	a45ff0ef          	jal	800026 <__panic>
+  8005e6:	00000617          	auipc	a2,0x0
+  8005ea:	1aa60613          	addi	a2,a2,426 # 800790 <main+0x23c>
+  8005ee:	45f1                	li	a1,28
+  8005f0:	00000517          	auipc	a0,0x0
+  8005f4:	17850513          	addi	a0,a0,376 # 800768 <main+0x214>
+  8005f8:	a2fff0ef          	jal	800026 <__panic>
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_divzero.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 3 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x00000000000018e8 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x00000000000008c8 0x00000000000008c8  R E    0x1000
+  LOAD           0x0000000000000000 0x0000000000801000 0x0000000000801000
+                 0x0000000000000000 0x0000000000000004  RW     0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+   02     .sbss.zero 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_divzero.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_divzero.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000800522 <main>:
+  800522:	00001717          	auipc	a4,0x1
+  800526:	ade72703          	lw	a4,-1314(a4) # 801000 <zero>
+  80052a:	1141                	addi	sp,sp,-16
+  80052c:	0017079b          	addiw	a5,a4,1
+  800530:	e406                	sd	ra,8(sp)
+  800532:	0037b793          	sltiu	a5,a5,3
+  800536:	0007059b          	sext.w	a1,a4
+  80053a:	e391                	bnez	a5,80053e <main+0x1c>
+  80053c:	4581                	li	a1,0
+  80053e:	00000517          	auipc	a0,0x0
+  800542:	15a50513          	addi	a0,a0,346 # 800698 <main+0x176>
+  800546:	b5bff0ef          	jal	8000a0 <cprintf>
+  80054a:	00000617          	auipc	a2,0x0
+  80054e:	15e60613          	addi	a2,a2,350 # 8006a8 <main+0x186>
+  800552:	45a5                	li	a1,9
+  800554:	00000517          	auipc	a0,0x0
+  800558:	16450513          	addi	a0,a0,356 # 8006b8 <main+0x196>
+  80055c:	acbff0ef          	jal	800026 <__panic>
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_faultread.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 2 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x0000000000001800 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x00000000000007e0 0x00000000000007e0  R E    0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_faultread.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_faultread.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+00000000008004c2 <main>:
+  8004c2:	00002783          	lw	a5,0(zero) # 0 <_start-0x800020>
+  8004c6:	9002                	ebreak
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_badsegment.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 2 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x00000000000018c0 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x00000000000008a0 0x00000000000008a0  R E    0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_badsegment.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_badsegment.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000800522 <main>:
+  800522:	1141                	addi	sp,sp,-16
+  800524:	00000617          	auipc	a2,0x0
+  800528:	15460613          	addi	a2,a2,340 # 800678 <main+0x156>
+  80052c:	45a9                	li	a1,10
+  80052e:	00000517          	auipc	a0,0x0
+  800532:	15a50513          	addi	a0,a0,346 # 800688 <main+0x166>
+  800536:	e406                	sd	ra,8(sp)
+  800538:	aefff0ef          	jal	800026 <__panic>
+
+$ readelf -l /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_softint.out
+
+Elf file type is EXEC (Executable file)
+Entry point 0x800020
+There are 2 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  RISCV_ATTRIBUT 0x0000000000001808 0x0000000000000000 0x0000000000000000
+                 0x0000000000000053 0x0000000000000000  R      0x1
+  LOAD           0x0000000000001020 0x0000000000800020 0x0000000000800020
+                 0x00000000000007e8 0x00000000000007e8  R E    0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text .rodata 
+
+$ objdump -d --disassemble=main /home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_softint.out
+
+/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work/obj/__user_softint.out:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+00000000008004c2 <main>:
+  8004c2:	1141                	addi	sp,sp,-16
+  8004c4:	4501                	li	a0,0
+  8004c6:	e406                	sd	ra,8(sp)
+  8004c8:	bd5ff0ef          	jal	80009c <exit>

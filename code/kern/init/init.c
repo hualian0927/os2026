@@ -30,10 +30,12 @@ int kern_init(void)
 
     // grade_backtrace();
 
+    /* Lab5 integration 2412351: PMM self-checks perform real memory accesses.
+     * Install the real exception entry before them; interrupts stay disabled. */
+    idt_init(); // init interrupt descriptor table
     pmm_init(); // init physical memory management
 
     pic_init(); // init interrupt controller
-    idt_init(); // init interrupt descriptor table
 
     vmm_init();  // init virtual memory management
     proc_init(); // init process table

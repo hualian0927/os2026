@@ -1,0 +1,116 @@
+{
+  "kern/trap/trap.c": {
+    "exception_handler": {
+      "defined": true,
+      "line": 133
+    }
+  },
+  "kern/syscall/syscall.c": {
+    "syscall": {
+      "defined": true,
+      "line": 131
+    },
+    "sys_exit": {
+      "defined": true,
+      "line": 60
+    },
+    "sys_fork": {
+      "defined": true,
+      "line": 66
+    },
+    "sys_wait": {
+      "defined": true,
+      "line": 73
+    },
+    "sys_exec": {
+      "defined": true,
+      "line": 84
+    },
+    "sys_yield": {
+      "defined": true,
+      "line": 99
+    },
+    "sys_kill": {
+      "defined": true,
+      "line": 104
+    },
+    "sys_getpid": {
+      "defined": true,
+      "line": 110
+    },
+    "sys_putc": {
+      "defined": true,
+      "line": 115
+    },
+    "sys_pgdir": {
+      "defined": true,
+      "line": 125
+    }
+  },
+  "kern/process/proc.c": {
+    "init_main": {
+      "defined": true,
+      "line": 947
+    },
+    "alloc_proc": {
+      "defined": true,
+      "line": 172
+    },
+    "kernel_thread": {
+      "defined": true,
+      "line": 330
+    },
+    "do_wait": {
+      "defined": true,
+      "line": 635
+    },
+    "user_main": {
+      "defined": true,
+      "line": 936
+    },
+    "kernel_execve": {
+      "defined": true,
+      "line": 919
+    },
+    "do_execve": {
+      "defined": true,
+      "line": 584
+    },
+    "load_icode": {
+      "defined": true,
+      "line": 500
+    },
+    "do_fork": {
+      "defined": true,
+      "line": 730
+    },
+    "copy_mm": {
+      "defined": true,
+      "line": 388
+    },
+    "do_exit": {
+      "defined": true,
+      "line": 803
+    },
+    "do_yield": {
+      "defined": true,
+      "line": 868
+    },
+    "do_kill": {
+      "defined": true,
+      "line": 875
+    }
+  },
+  "kern/mm/vmm.c": {
+    "dup_mmap": {
+      "defined": true,
+      "line": 210
+    }
+  },
+  "kern/mm/pmm.c": {
+    "copy_range": {
+      "defined": true,
+      "line": 411
+    }
+  }
+}

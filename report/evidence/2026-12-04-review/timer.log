@@ -1,0 +1,16 @@
+Evidence: /home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-gu5j5wzf
+Traceback (most recent call last):
+  File "/home/lhl/os2026-lab5/report/tests/module_one/run.py", line 99, in <module>
+    main()
+    ~~~~^^
+  File "/home/lhl/os2026-lab5/report/tests/module_one/run.py", line 80, in main
+    results[('timer' if args.timer_only else 'user') + opt] = foundation.boot(
+                                                              ~~~~~~~~~~~~~~~^
+        out, 'USER_TIMER_PASS:' if args.timer_only else 'USER_SYSCALL_PASS:',
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        timeout=2 if args.timer_only else 8)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lhl/os2026-lab5/report/tests/foundation/run.py", line 50, in boot
+    if marker and (timed or p.returncode or marker not in text):raise RuntimeError(f'Boot failed: {log}')
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Boot failed: /home/lhl/os2026-lab5/report/evidence/2026-11-23-module-one/run-gu5j5wzf/timer-O2/console.log

@@ -1,0 +1,5 @@
+file bin/kernel
+set architecture riscv:rv64
+target remote localhost:1234
+break *0xffffffffc02000ae
+continue

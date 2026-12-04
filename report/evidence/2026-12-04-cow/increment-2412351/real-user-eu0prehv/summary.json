@@ -1,0 +1,31 @@
+{
+  "build": [
+    "make",
+    "build-cowtest"
+  ],
+  "command": [
+    "/home/lhl/anaconda3/envs/os2026/bin/qemu-system-riscv64-debug",
+    "-machine",
+    "virt",
+    "-m",
+    "128M",
+    "-nographic",
+    "-bios",
+    "default",
+    "-kernel",
+    "bin/ucore.img",
+    "-monitor",
+    "none"
+  ],
+  "qemu": "4.1.1",
+  "markers": {
+    "COW USER PASS: parent/child writes, repeated fork, real AMO": true,
+    "COW USER PASS: kernel wait copyout isolation, bad pointer preserves child": true,
+    "COW USER PASS: genuine read-only and unmapped writes remain denied": true,
+    "cowtest pass.": true,
+    "init check memory pass.": true
+  },
+  "timeout": false,
+  "test_fixtures": false,
+  "passed": true
+}

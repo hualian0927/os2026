@@ -1,0 +1,4 @@
+$ make -B obj/kern/process/proc.o obj/kern/mm/pmm.o obj/kern/mm/vmm.o
++ cc kern/process/proc.c
++ cc kern/mm/pmm.c
++ cc kern/mm/vmm.c

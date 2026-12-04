@@ -1,0 +1,18 @@
+{
+  "riscv64-unknown-elf-gcc": {
+    "path": "/usr/bin/riscv64-unknown-elf-gcc",
+    "version": "riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0"
+  },
+  "qemu-system-riscv64": {
+    "path": "/usr/bin/qemu-system-riscv64",
+    "version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+  },
+  "gdb-multiarch": {
+    "path": "/home/lhl/anaconda3/envs/os2026/bin/gdb-multiarch",
+    "version": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1"
+  },
+  "python3": {
+    "path": "/home/lhl/anaconda3/envs/os2026/bin/python3",
+    "version": "Python 3.12.14"
+  }
+}

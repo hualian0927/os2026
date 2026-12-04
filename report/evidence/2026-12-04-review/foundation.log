@@ -1,0 +1,14 @@
+Evidence: /home/lhl/os2026-lab5/report/evidence/2026-11-23-foundation/run-ar2qsg12
+PASS adapted entry + real DTB + matched ELF/GDB
+PASS memory/descriptors/unchanged allocator checks/SIE -O0
+PASS actual trapentry S-mode 64 traps -O0
+PASS actual trapentry U/S return -O0
+PASS memory/descriptors/unchanged allocator checks/SIE -O2
+PASS actual trapentry S-mode 64 traps -O2
+PASS actual trapentry U/S return -O2
+PASS isolated page_init case 1
+PASS isolated page_init case 2
+PASS isolated page_init case 3
+PASS isolated page_init case 4
+PASS isolated page_init case 5
+PASS isolated page_init case 6

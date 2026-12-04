@@ -35,7 +35,9 @@ def main():
     before = manifest()
     results = {}
     summary = {'commands': foundation.COMMANDS, 'results': results}
-    extra_flags = ['-I' + str(SOURCE / 'kern/syscall'), '-march=rv64gc']
+    # This fixture owns only module-one backends and hand-built mappings.
+    # Keep its original eager-copy contract; full COW is tested separately.
+    extra_flags = ['-I' + str(SOURCE / 'kern/syscall'), '-march=rv64gc', '-DLAB5_COW=0']
     common = [SOURCE / 'kern/trap/trap.c', SOURCE / 'kern/trap/trapentry.S',
               SOURCE / 'kern/mm/vmm.c', SOURCE / 'kern/driver/clock.c']
     try:
@@ -81,6 +83,7 @@ def main():
                 out, 'USER_TIMER_PASS:' if args.timer_only else 'USER_SYSCALL_PASS:',
                 timeout=2 if args.timer_only else 8)
             assert (user / 'console.log').read_text().count('^') == 16
+            assert (user / 'console.log').read_text().count('Sv39 page table:') == 16
             print('PASS real U spin -> hardware timer -> production scheduling request' if args.timer_only
                   else 'PASS actual user wrappers -> U ecall -> production trap/syscall -> sret', opt, flush=True)
     except Exception as exc:

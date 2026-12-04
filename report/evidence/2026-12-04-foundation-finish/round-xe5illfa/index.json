@@ -1,0 +1,32 @@
+{
+  "head": "091714f",
+  "changed_production_files": [
+    "Makefile",
+    "kern/mm/pmm.c"
+  ],
+  "source_digest": "33c47083489ae1be0aa6d8249bf785f94c396000d56370505022342946d1140b",
+  "proposal_applied": false,
+  "cases": {
+    "printer": {
+      "path": "2026-12-04-foundation-finish/printer-og51bivx",
+      "scope": "printer and explicitly separate candidate experiments",
+      "checks": 4
+    },
+    "module_one": {
+      "path": "2026-11-23-module-one/run-jlbhseog",
+      "scope": "production syscall/user printer regression with backend probes",
+      "checks": 4
+    },
+    "timer": {
+      "path": "2026-11-23-module-one/run-ehsvksr7",
+      "scope": "real timer plus schedule observer",
+      "checks": 1
+    },
+    "original_conflict": {
+      "path": "2026-11-23-foundation/run-yifeo396",
+      "scope": "original hardware fault observation, not selftest pass",
+      "checks": 1
+    }
+  },
+  "full_build_returncode": 2
+}

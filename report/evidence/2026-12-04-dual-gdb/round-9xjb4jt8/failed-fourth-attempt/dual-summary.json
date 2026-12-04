@@ -1,0 +1,106 @@
+{
+  "ecall": "0x800094",
+  "sret": "0xffffffffc0200e36",
+  "kernel_syscall": "0xffffffffc0205b1a",
+  "port": 50613,
+  "qemu": "/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/build/riscv64-softmmu/qemu-system-riscv64",
+  "qemu_source": "/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1",
+  "qemu_sha256": "89da691e6957a343f70652170ad17dd4a86877920beafae720757e5b0ad23b3d",
+  "kernel_sha256": "b62060f4024a0f7e08641342ab304b2800ffeeab87ae80f503638a855c43cd5e",
+  "image_sha256": "79de51b20084c276f446095ae82dfb9ee3dadabc7eb11b7a87834ba7a0d8e98c",
+  "user_elf_sha256": "85737be36ba5ba9c5e0ac91eb43f5b032ccfdb85888d4582656d3658b6436ad5",
+  "scope": "FORMAL real hello process on QEMU4; NOT default QEMU8 pass",
+  "error": "AssertionError()",
+  "screenshots": [
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/images/dual-01-user-before-ecall.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/guest.log",
+      "raw_prefix_bytes": 2118,
+      "raw_prefix_sha256": "53b0fe2454a4ea95494bcbfa27df472da238801c5cf883551145726fef9c25d6",
+      "image_sha256": "16dd4438911fd165f67046f5257b1a9ec27084d8471b22e2eda848a50d0b416f",
+      "original_capture_path": "report/images/dual-01-user-before-ecall.png"
+    },
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/images/dual-02-host-ecall-translation.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/host.log",
+      "raw_prefix_bytes": 5540,
+      "raw_prefix_sha256": "d0f85493497a18ff90f809926ee87d17fc0d40d7035a0b2011863b3d741d030b",
+      "image_sha256": "e7ba265738cbc0ad2489b7d25d520c56a79c762f855df7dda265d19f78e95dd6",
+      "original_capture_path": "report/images/dual-02-host-ecall-translation.png"
+    },
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/images/dual-03-host-runtime-exception.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/host.log",
+      "raw_prefix_bytes": 7316,
+      "raw_prefix_sha256": "0b4dda896c1efcabec533648117d9d7a0f91cedb7fa3c811c92e88b69177ac24",
+      "image_sha256": "74a6f0e6400b7aacc00094612260c5f84d730c4aff35a0a3166b98190ed9bf3b",
+      "original_capture_path": "report/images/dual-03-host-runtime-exception.png"
+    },
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/images/dual-04-host-delegation-before.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/host.log",
+      "raw_prefix_bytes": 8722,
+      "raw_prefix_sha256": "4edfe48e0324f153bd0888a3ed995f97e7607f166904f692c0c3dfc24d56aba5",
+      "image_sha256": "1701d0eb60fc97cedba5f47c35bf76476750576b84bf36565a7c652a9f2d8703",
+      "original_capture_path": "report/images/dual-04-host-delegation-before.png"
+    },
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/images/dual-05-host-s-mode-entry.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/host.log",
+      "raw_prefix_bytes": 9335,
+      "raw_prefix_sha256": "408aa53a5f66d6373612c8377f7ca7c241fa1be68c64b6092834f72a0942afb7",
+      "image_sha256": "ca35f837d468aa00391a3ed6f2a0506e1a5d46f3df30a072e0e9d6cf25f259d4",
+      "original_capture_path": "report/images/dual-05-host-s-mode-entry.png"
+    },
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/images/dual-06-kernel-dispatcher.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/guest.log",
+      "raw_prefix_bytes": 3451,
+      "raw_prefix_sha256": "fbef2bc11829bf5c41a5a69dc77e4de223edf3ac79a93a3ed0660b1465297656",
+      "image_sha256": "1618bcda7b11d63d865dbbdb2c9193992b8b68e3aee379bbaa5ac2be6278b8dd",
+      "original_capture_path": "report/images/dual-06-kernel-dispatcher.png"
+    },
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/images/dual-07-guest-before-sret.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/guest.log",
+      "raw_prefix_bytes": 4061,
+      "raw_prefix_sha256": "7b8337b7c3cab462b195cd4b3756a70ee1a6ddbaa4d6c1848c7c12957a92a840",
+      "image_sha256": "c60c3bf497c341b9b2cb3425fc29c3acc506c980da8873ca636404f37b09fc92",
+      "original_capture_path": "report/images/dual-07-guest-before-sret.png"
+    },
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/images/dual-08-host-sret-translation.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/host.log",
+      "raw_prefix_bytes": 12046,
+      "raw_prefix_sha256": "0191d7e9678b92f18652d8e0610a75f620ccc446384f1dbfae735081b5f890d4",
+      "image_sha256": "259389bf1f63214daf29d1edddde5d4f1a1d39177863641afb291557910c1062",
+      "original_capture_path": "report/images/dual-08-host-sret-translation.png"
+    },
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/images/dual-09-host-sret-runtime-before.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/host.log",
+      "raw_prefix_bytes": 13491,
+      "raw_prefix_sha256": "f374f60fb3ad7c33119add7368dbcecb0241631ad58e2f9495cc66eff3029172",
+      "image_sha256": "312d129b8fe72becc2758ba99f2a5107e9fc7ce0a5d98e4f8fbeedfb5a6ee698",
+      "original_capture_path": "report/images/dual-09-host-sret-runtime-before.png"
+    },
+    {
+      "image": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/images/dual-10-host-sret-runtime-after.png",
+      "method": "QWidget.grab of visible live GDB PTY frontend; no replay",
+      "raw": "report/evidence/2026-12-04-dual-gdb/round-9xjb4jt8/failed-fourth-attempt/host.log",
+      "raw_prefix_bytes": 13901,
+      "raw_prefix_sha256": "cfc797cf97df77e3db57fb0e6890752a41ad2731120e7403d708d15dccd89555",
+      "image_sha256": "36ac1c7226cf308829841b25afcc9053a27f6ae32b22e3435fb0d5b263202a72",
+      "original_capture_path": "report/images/dual-10-host-sret-runtime-after.png"
+    }
+  ]
+}

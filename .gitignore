@@ -11,3 +11,7 @@ report/evidence/**/kernel
 code/.gdb_history
 code/.gdb.in
 code/.qemu.out
+report/evidence/**/obj/
+report/evidence/**/bin/
+report/evidence/**/__user_*.out
+report/evidence/**/.gdb_history

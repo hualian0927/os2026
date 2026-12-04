@@ -1,0 +1,18 @@
+{
+  "build": 0,
+  "command": [
+    "/home/lhl/anaconda3/envs/os2026/bin/qemu-system-riscv64-debug",
+    "-machine",
+    "virt",
+    "-m",
+    "128M",
+    "-nographic",
+    "-bios",
+    "default",
+    "-kernel",
+    "bin/ucore.img",
+    "-monitor",
+    "none"
+  ],
+  "passed": true
+}

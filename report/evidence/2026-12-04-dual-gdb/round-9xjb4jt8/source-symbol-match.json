@@ -1,0 +1,49 @@
+{
+  "qemu_realpath": "/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1/build/riscv64-softmmu/qemu-system-riscv64",
+  "qemu_version": "QEMU emulator version 4.1.1",
+  "qemu_sha256": "89da691e6957a343f70652170ad17dd4a86877920beafae720757e5b0ad23b3d",
+  "source_root": "/home/lhl/anaconda3/envs/os2026/opt/qemu-debug-build/qemu-4.1.1",
+  "source_file_checks": {
+    "target/riscv/insn_trans/trans_privileged.inc.c": {
+      "sha256": "ed98bea92b4adf515d74200001b943cfd704bdfa21e93596e35471b66bab8763",
+      "matches_supplied_4_1_1_tar": true
+    },
+    "target/riscv/translate.c": {
+      "sha256": "15c280a421726ad0d089464ac8ab81df02ec7ef7dc43d444eb3a07a574632f98",
+      "matches_supplied_4_1_1_tar": true
+    },
+    "target/riscv/op_helper.c": {
+      "sha256": "d587e9001eaffc66ca481a3adbb09762adb36616e69eac5bd1792f58c5af5ed5",
+      "matches_supplied_4_1_1_tar": true
+    },
+    "target/riscv/cpu_helper.c": {
+      "sha256": "ec1d32c8d143b4520d712cfdc9c4c07e97f67be0f59397dc1fb2da8b79cb15be",
+      "matches_supplied_4_1_1_tar": true
+    },
+    "accel/tcg/cpu-exec.c": {
+      "sha256": "6d4f2a16caa3b8e049e6595c173c397166f442b7cee548871ca5b90c1436895d",
+      "matches_supplied_4_1_1_tar": true
+    },
+    "accel/tcg/translate-all.c": {
+      "sha256": "43b71565f904a8183a8430b08da02c0e7c40c32bedcab7e00f1629d2530c24bb",
+      "matches_supplied_4_1_1_tar": true
+    },
+    "accel/tcg/translator.c": {
+      "sha256": "a96dc324ae0878a4c5eb6dfb0832a1cad15b423e91cd9a4bce7ef681d98d3a37",
+      "matches_supplied_4_1_1_tar": true
+    },
+    "gdbstub.c": {
+      "sha256": "1c3a0afb6b334eb88f179856fbe44981d0cfb1c08f60285bd522c8bfdcf4a80f",
+      "matches_supplied_4_1_1_tar": true
+    }
+  },
+  "archive_sha256": "ed6fdbbdd272611446ff8036991e9b9f04a2ab2e3ffa9e79f3bab0eb9a95a1d2",
+  "config_host_sha256": "aad2c35d1aad3de1c08dddc4d3c35664f052bf1f021ba56cafc875b6b4b59537",
+  "source_version": "4.1.1",
+  "host_gdb": "GNU gdb (Ubuntu 15.0.50.20240403-0ubuntu1) 15.0.50.20240403-git",
+  "guest_gdb": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1",
+  "default_qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+  "kernel": "b62060f4024a0f7e08641342ab304b2800ffeeab87ae80f503638a855c43cd5e",
+  "raw_image": "79de51b20084c276f446095ae82dfb9ee3dadabc7eb11b7a87834ba7a0d8e98c",
+  "user_hello": "85737be36ba5ba9c5e0ac91eb43f5b032ccfdb85888d4582656d3658b6436ad5"
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "command": [
+      "make",
+      "qemu"
+    ],
+    "image": "report/images/formal-qemu.png",
+    "image_sha256": "90dd5a484937046900a95d1250407565c339067ef5d02f8e74dd4f102298ae11",
+    "raw": "report/evidence/2026-12-04-review/live-xq6bmjvv/formal-qemu.log",
+    "raw_prefix_bytes": 5213,
+    "raw_prefix_sha256": "c2900ac1d8d3d1381c4cca8315efe1f8d0607bc3cbb131f3f5fb757328969db7",
+    "scope": "live QWidget receiving actual PTY bytes"
+  },
+  {
+    "command": [
+      "make",
+      "qemu"
+    ],
+    "image": "report/images/formal-cow.png",
+    "image_sha256": "7027957bc782a5a469dee5ed1aacfb2bb00165920fd021b705716acc98bb8d94",
+    "raw": "report/evidence/2026-12-04-review/live-xq6bmjvv/formal-cow.log",
+    "raw_prefix_bytes": 7166,
+    "raw_prefix_sha256": "5f35b30a7b6d91799be5c88d960eea8fa5defcc7cf15b32e0b5a5005bef39c17",
+    "scope": "live QWidget receiving actual PTY bytes"
+  },
+  {
+    "command": [
+      "make",
+      "qemu"
+    ],
+    "image": "report/images/formal-exec.png",
+    "image_sha256": "94c52abc685c84da99868d9cacb9e4806be3200760ab25cb940e1eb210367646",
+    "raw": "report/evidence/2026-12-04-review/live-xq6bmjvv/formal-exec.log",
+    "raw_prefix_bytes": 5158,
+    "raw_prefix_sha256": "4655625d3438b5d9dac056563fdd4df476949ab13c26ab032ed35157e0a1da56",
+    "scope": "live QWidget receiving actual PTY bytes"
+  },
+  {
+    "command": [
+      "make",
+      "grade",
+      "GRADE_TMP=/home/lhl/os2026-lab5/report/evidence/2026-12-04-review/live-xq6bmjvv/grade-work"
+    ],
+    "image": "report/images/formal-grade.png",
+    "image_sha256": "ee8438913c0bc9778d332d5df80e05f7f14044a532321e4bd72afb02b851194e",
+    "raw": "report/evidence/2026-12-04-review/live-xq6bmjvv/formal-grade.log",
+    "raw_prefix_bytes": 4176,
+    "raw_prefix_sha256": "d20afb6ebb713a39a6fe7fbdd3d3eda7fb06d55824dfc061e5440648e1c87eaa",
+    "scope": "live QWidget receiving actual PTY bytes"
+  }
+]

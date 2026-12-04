@@ -1,0 +1,239 @@
+$ make grade GRADE_TMP=/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work
+lab5 injection complete
+kern/mm/kmalloc.c: In function '__slob_free_pages':
+kern/mm/kmalloc.c:92:29: warning: passing argument 1 of 'kva2page' makes pointer from integer without a cast [-Wint-conversion]
+   92 |         free_pages(kva2page(kva), 1 << order);
+      |                             ^~~
+      |                             |
+      |                             long unsigned int
+In file included from kern/mm/kmalloc.c:7:
+kern/mm/pmm.h:117:16: note: expected 'void *' but argument is of type 'long unsigned int'
+  117 | kva2page(void *kva)
+      |          ~~~~~~^~~
+user/testbss.c: In function 'main':
+user/testbss.c:29:13: warning: array subscript 1049600 is above array bounds of 'uint32_t[1048576]' {aka 'unsigned int[1048576]'} [-Warray-bounds=]
+   29 |     bigarray[ARRAYSIZE + 1024] = 0;
+      |     ~~~~~~~~^~~~~~~~~~~~~~~~~~
+user/testbss.c:6:10: note: while referencing 'bigarray'
+    6 | uint32_t bigarray[ARRAYSIZE];
+      |          ^~~~~~~~
+gmake[1]: Entering directory '/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work' + cc kern/init/entry.S + cc kern/init/init.c + cc kern/libs/readline.c + cc kern/libs/stdio.c + cc kern/debug/kdebug.c + cc kern/debug/kmonitor.c + cc kern/debug/panic.c + cc kern/driver/clock.c + cc kern/driver/console.c + cc kern/driver/dtb.c + cc kern/driver/intr.c + cc kern/driver/picirq.c + cc kern/trap/trap.c + cc kern/trap/trapentry.S + cc kern/mm/default_pmm.c + cc kern/mm/kmalloc.c + cc kern/mm/pmm.c + cc kern/mm/vmm.c + cc kern/process/entry.S + cc kern/process/proc.c + cc kern/process/switch.S + cc kern/schedule/sched.c + cc kern/syscall/syscall.c + cc kern/test/test_lab5.c + cc libs/hash.c + cc libs/printfmt.c + cc libs/rand.c + cc libs/string.c + cc user/badarg.c + cc user/libs/initcode.S + cc user/libs/panic.c + cc user/libs/stdio.c + cc user/libs/syscall.c + cc user/libs/ulib.c + cc user/libs/umain.c + cc user/badsegment.c + cc user/divzero.c + cc user/exit.c + cc user/faultread.c + cc user/faultreadkernel.c + cc user/forktest.c + cc user/forktree.c + cc user/hello.c + cc user/pgdir.c + cc user/softint.c + cc user/spin.c + cc user/testbss.c + cc user/waitkill.c + cc user/yield.c + ld bin/kernel riscv64-unknown-elf-objcopy bin/kernel --strip-all -O binary bin/ucore.img gmake[1]: Leaving directory '/home/lhl/os2026-lab5/report/evidence/2026-12-04-required-integration/round-zu7sdjg5/after-startup-adaptation/grade-work'
+badsegment:              (1.1s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "badsegment".'
+   !! error: missing 'init check memory pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+divzero:                 (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "divzero".'
+   !! error: missing 'value is -1.'
+   !! error: missing 'init check memory pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+softint:                 (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "softint".'
+   !! error: missing 'all user-mode processes have quit.'
+   !! error: missing 'init check memory pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+faultread:               (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "faultread".'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+faultreadkernel:         (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "faultreadkernel".'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+hello:                   (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "hello".'
+   !! error: missing 'Hello world!!.'
+   !! error: missing 'I am process 2.'
+   !! error: missing 'hello pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+testbss:                 (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "testbss".'
+   !! error: missing 'Making sure bss works right...'
+   !! error: missing 'Yes, good.  Now doing a wild write off the end...'
+   !! error: missing 'testbss may pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+pgdir:                   (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "pgdir".'
+   !! error: missing 'I am 2, print pgdir.'
+   !! error: missing 'init check memory pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+yield:                   (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "yield".'
+   !! error: missing 'Hello, I am process 2.'
+   !! error: missing 'Back in process 2, iteration 0.'
+   !! error: missing 'Back in process 2, iteration 1.'
+   !! error: missing 'Back in process 2, iteration 2.'
+   !! error: missing 'Back in process 2, iteration 3.'
+   !! error: missing 'Back in process 2, iteration 4.'
+   !! error: missing 'All done in process 2.'
+   !! error: missing 'yield pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+badarg:                  (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "badarg".'
+   !! error: missing 'fork ok.'
+   !! error: missing 'badarg pass.'
+   !! error: missing 'all user-mode processes have quit.'
+   !! error: missing 'init check memory pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+exit:                    (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "exit".'
+   !! error: missing 'I am the parent. Forking the child...'
+   !! error: missing 'I am the parent, waiting now..'
+   !! error: missing 'I am the child.'
+   !! error: missing 'waitpid.*ok.*'
+   !! error: missing 'exit pass.'
+   !! error: missing 'all user-mode processes have quit.'
+   !! error: missing 'init check memory pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+spin:                    (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "spin".'
+   !! error: missing 'I am the parent. Forking the child...'
+   !! error: missing 'I am the parent. Running the child...'
+   !! error: missing 'I am the child. spinning ...'
+   !! error: missing 'I am the parent.  Killing the child...'
+   !! error: missing 'kill returns 0'
+   !! error: missing 'wait returns 0'
+   !! error: missing 'spin may pass.'
+   !! error: missing 'all user-mode processes have quit.'
+   !! error: missing 'init check memory pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+forktest:                (1.0s)
+  -check result:                             WRONG
+   -e !! error: missing 'kernel_execve: pid = 2, name = "forktest".'
+   !! error: missing 'I am child 31'
+   !! error: missing 'I am child 19'
+   !! error: missing 'I am child 13'
+   !! error: missing 'I am child 0'
+   !! error: missing 'forktest pass.'
+   !! error: missing 'all user-mode processes have quit.'
+   !! error: missing 'init check memory pass.'
+
+  -check output:                             WRONG
+   -e !! error: missing '[Test Process Create] PASS'
+   !! error: missing '[Test Syscall] PASS'
+   !! error: missing '[Test Process Control] PASS'
+   !! error: missing 'check_boot_pgdir() succeeded!'
+   !! error: missing 'check_vma_struct() succeeded!'
+   !! error: missing 'check_vmm() succeeded.'
+   !! error: missing '++ setup timer interrupts'
+
+Total Score: 0/130
+make: *** [Makefile:276: grade] Error 1

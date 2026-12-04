@@ -145,6 +145,10 @@ run_qemu() {
         brkaddr=`$grep " $brkfun\$" $sym_table | $sed -e's/ .*$//g'`
         brkaddr_phys=`echo $brkaddr | sed "s/^c0/00/g"`
         (
+            # Lab5 integration 2412351: old QEMU stubs need an explicit RV64
+            # architecture and the matching ELF before fetching registers.
+            echo "file bin/kernel"
+            echo "set architecture riscv:rv64"
             echo "target remote localhost:$gdbport"
             echo "break *0x$brkaddr"
             if [ "$brkaddr" != "$brkaddr_phys" ]; then
@@ -312,7 +316,9 @@ osimg=$(make_print ucoreimg)
 swapimg=$(make_print swapimg)
 
 ## set default qemu-options
-qemuopts="-machine virt -nographic -bios default -device loader,file=bin/ucore.img,addr=0x80200000"
+# Lab5 integration 2412351: pass the kernel entry to the default OpenSBI.
+# Keep all injection points, output checks and scores below unchanged.
+qemuopts="-machine virt -nographic -bios default -kernel bin/ucore.img"
 
 ## set break-function, default is readline
 brkfun=readline

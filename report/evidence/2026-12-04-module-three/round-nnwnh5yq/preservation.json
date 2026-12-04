@@ -1,0 +1,26 @@
+{
+  "changed_this_round": [
+    "kern/mm/pmm.c",
+    "kern/mm/vmm.c",
+    "kern/process/proc.c"
+  ],
+  "module_two_and_existing_helpers_unchanged": [
+    "alloc_proc",
+    "kernel_thread",
+    "setup_kstack",
+    "put_kstack",
+    "setup_pgdir",
+    "put_pgdir",
+    "copy_thread",
+    "load_icode",
+    "validate_icode",
+    "do_execve",
+    "do_wait",
+    "init_main",
+    "kernel_execve",
+    "user_main"
+  ],
+  "original_tests_trap_layout_headers_and_nonleaf_checks_unchanged": true,
+  "module_four_still_unimplemented": true,
+  "source_digest": "a6a244050fd098d93f82d5d4f135c7a148b095ec0825eb6c55281457e4a76814"
+}

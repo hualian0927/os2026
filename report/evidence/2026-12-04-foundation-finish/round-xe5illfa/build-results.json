@@ -1,0 +1,19 @@
+{
+  "after-objects": {
+    "command": [
+      "make",
+      "-B",
+      "obj/kern/process/proc.o",
+      "obj/kern/mm/pmm.o"
+    ],
+    "returncode": 0
+  },
+  "after-full-build": {
+    "command": [
+      "make",
+      "-k",
+      "-j2"
+    ],
+    "returncode": 2
+  }
+}

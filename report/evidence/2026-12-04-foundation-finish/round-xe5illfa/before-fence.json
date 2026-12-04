@@ -1,0 +1,8 @@
+{
+  "command": [
+    "make",
+    "-B",
+    "obj/kern/process/proc.o"
+  ],
+  "returncode": 2
+}

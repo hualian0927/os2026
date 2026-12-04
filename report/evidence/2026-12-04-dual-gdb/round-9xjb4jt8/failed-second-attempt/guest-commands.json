@@ -1,0 +1,16 @@
+[
+  "set pagination off",
+  "set confirm off",
+  "set width 0",
+  "set style enabled off",
+  "set architecture riscv:rv64",
+  "target remote 127.0.0.1:42189",
+  "add-symbol-file obj/__user_hello.out",
+  "info functions syscall",
+  "hbreak *0x800094",
+  "hbreak __alltraps",
+  "continue",
+  "x/3i $pc",
+  "info registers pc sp a0 a1 a2 a3 a4 a5",
+  "si"
+]

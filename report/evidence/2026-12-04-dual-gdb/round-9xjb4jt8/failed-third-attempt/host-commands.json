@@ -1,0 +1,21 @@
+[
+  "set pagination off",
+  "set confirm off",
+  "set width 0",
+  "set style enabled off",
+  "set print thread-events off",
+  "set debuginfod enabled off",
+  "info line helper_sret",
+  "list helper_sret",
+  "run",
+  "break trans_ecall if ctx->base.pc_next == 0x800094",
+  "break riscv_raise_exception if exception == 8 && env->pc == 0x800094",
+  "break riscv_cpu_do_interrupt if cs->exception_index == 8",
+  "continue",
+  "p/x ctx->base.pc_next",
+  "bt 6",
+  "list",
+  "step",
+  "list",
+  "continue"
+]

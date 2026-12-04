@@ -1,0 +1,23 @@
+## lab5...origin/lab5
+ M code/Makefile
+ M code/kern/mm/pmm.c
+ M code/kern/mm/vmm.c
+ M code/kern/process/proc.c
+ M report/evidence/2026-11-23-foundation/latest.txt
+ M report/evidence/2026-11-23-module-one/latest.txt
+ M report/prompt.md
+ M report/tests/module_one/README.md
+ M report/tests/module_one/run.py
+ M report/tests/module_one/user_kernel.c
+?? report/evidence/2026-11-23-foundation/run-yifeo396/
+?? report/evidence/2026-11-23-module-one/run-ehsvksr7/
+?? report/evidence/2026-11-23-module-one/run-jlbhseog/
+?? report/evidence/2026-12-04-foundation-finish/
+?? report/evidence/2026-12-04-module-four/
+?? report/evidence/2026-12-04-module-three/
+?? report/tests/foundation_finish/
+?? report/tests/module_four/
+?? report/tests/module_three/
+?? report/基础与模块一收尾说明.md
+?? report/模块三实现与验证说明.md
+?? report/模块四实现与验证说明.md

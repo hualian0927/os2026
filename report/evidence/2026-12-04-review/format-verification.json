@@ -1,0 +1,107 @@
+[
+  {
+    "path": "code/kern/init/init.c",
+    "changed": false,
+    "C_tokens_unchanged": true,
+    "before": "9a24c20d07a0b9c49efab19cb5b3679eea6613e7e9db8f488435cf006867094f",
+    "after": "9a24c20d07a0b9c49efab19cb5b3679eea6613e7e9db8f488435cf006867094f"
+  },
+  {
+    "path": "code/kern/mm/kmalloc.c",
+    "changed": true,
+    "C_tokens_unchanged": true,
+    "before": "1b52301f307d978e6dc285ee7e5d884b454ba0b539813a8049454029ca9b8a41",
+    "after": "a6061a897e557a9ac597521b1743cae0f1c2e88c279f9a20b4a653c19715945b"
+  },
+  {
+    "path": "code/kern/mm/mmu.h",
+    "changed": false,
+    "C_tokens_unchanged": true,
+    "before": "7744ec2930c1b1e76cbca1cda7ff14524cf5a52ae7f3d850fa5d97d1a413bfcb",
+    "after": "7744ec2930c1b1e76cbca1cda7ff14524cf5a52ae7f3d850fa5d97d1a413bfcb"
+  },
+  {
+    "path": "code/kern/mm/pmm.c",
+    "changed": true,
+    "C_tokens_unchanged": true,
+    "before": "89fd6f3f5b108c2d7c5db39bed3ba5c79eb85591aa0558beeb983b85a055f624",
+    "after": "b4adeb8528addd15aea7f9d20a45ff7700b63bef3a84714531a7f242bc1066d2"
+  },
+  {
+    "path": "code/kern/mm/vmm.c",
+    "changed": true,
+    "C_tokens_unchanged": true,
+    "before": "ee7d4ef7edf65c597a4004e46a0a357528a93822ccf09a157e38e7cdb27803a2",
+    "after": "537d93e9f4609a9ae8d1010555b305ef231e5e2bfb6a1bed0b9abab89f93cd91"
+  },
+  {
+    "path": "code/kern/mm/vmm.h",
+    "changed": false,
+    "C_tokens_unchanged": true,
+    "before": "18e03faddadc841bffc3cd980df9455a2364342426d87db4aacc2d131311044f",
+    "after": "18e03faddadc841bffc3cd980df9455a2364342426d87db4aacc2d131311044f"
+  },
+  {
+    "path": "code/kern/process/proc.c",
+    "changed": true,
+    "C_tokens_unchanged": true,
+    "before": "ecabcf155ef2d62ce69a338ff8aa8ee2b197555141e8949ef807eee7f379eb3e",
+    "after": "0605284e3756eecebbfe3f69955074c0d5cddfc2172b462fd579670da3a6896d"
+  },
+  {
+    "path": "code/kern/trap/trap.c",
+    "changed": true,
+    "C_tokens_unchanged": true,
+    "before": "957aa1c09b8708c7a635a0c72c88b392b223db95763bd64ee7db15bedfdb1dac",
+    "after": "95ea7d3116b508fa8cf8969c441ebfd5bb1f9dd030afa8a0ddb5462cf547c7e4"
+  },
+  {
+    "path": "code/user/divzero.c",
+    "changed": true,
+    "C_tokens_unchanged": true,
+    "before": "9e02840da016c8ff5dc6d84587facc550cf46fc383477a0c22fd587480683567",
+    "after": "5241412a63096f349183d5f5caad5748ed0e570823bcc8808ec3cd0cfddde4f9"
+  },
+  {
+    "path": "code/user/libs/syscall.c",
+    "changed": true,
+    "C_tokens_unchanged": true,
+    "before": "a9a22e71e85e95409435fd6fa682e6a87a8644d6fd86c4fdd0105c219ade00ed",
+    "after": "b1cf6d1b327dcafb6f5f7ebd2dad2e72c3ee87808e6e28b182dd18c951f852de"
+  },
+  {
+    "path": "code/user/libs/syscall.h",
+    "changed": false,
+    "C_tokens_unchanged": true,
+    "before": "f74c3a1d6cb57723f0ef1ba7b14cf5fac70647b83864e093f694e6f5e11cd0d4",
+    "after": "f74c3a1d6cb57723f0ef1ba7b14cf5fac70647b83864e093f694e6f5e11cd0d4"
+  },
+  {
+    "path": "code/user/libs/ulib.c",
+    "changed": true,
+    "C_tokens_unchanged": true,
+    "before": "b9b0e06e564f9607deb75a317ff7598fc4693e68b44d6dca1ccabcef030f7a77",
+    "after": "84a2d1dc54e58f584d0d36a36751f03e49f762962bcea816606ab7ddf286e2e8"
+  },
+  {
+    "path": "code/user/libs/ulib.h",
+    "changed": false,
+    "C_tokens_unchanged": true,
+    "before": "d1894013eb7b0b1f14fbfe6cce31f4a7a86730e0224421ed98062f87c7bc9c8d",
+    "after": "d1894013eb7b0b1f14fbfe6cce31f4a7a86730e0224421ed98062f87c7bc9c8d"
+  },
+  {
+    "path": "code/user/cowtest.c",
+    "changed": true,
+    "C_tokens_unchanged": true,
+    "before": "edc3972ee05d5ec32cb92f6ca518404d426d1abe3ad473e61d4156b3ebf3d334",
+    "after": "710eaf7575ae9c638725bf0211c790c97481634a13e276eca43e12f7aec0d0ab"
+  },
+  {
+    "path": "code/user/exectest.c",
+    "changed": true,
+    "C_tokens_unchanged": true,
+    "before": "fbb6e94ddc85542557f4b8a898150abf7f533ca200e97d8490c350edd7f3b3a5",
+    "after": "f1f126eb766c2e200d65f7964a02d782ff75c43097fb01666927a115ee63de72"
+  }
+]
