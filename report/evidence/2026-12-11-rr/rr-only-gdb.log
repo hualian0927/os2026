@@ -1,0 +1,16 @@
+$ gdb-multiarch -q -nx -batch bin/kernel -ex 'set pagination off' -ex 'set debuginfod enabled off' -ex 'set architecture riscv:rv64' -ex 'target remote 127.0.0.1:39525' -ex 'break RR_proc_tick if proc->pid == 3 && proc->time_slice == 1' -ex continue -ex 'printf "before tick: pid=%d slice=%d need_resched=%d ticks=%lu\n", proc->pid, proc->time_slice, proc->need_resched, ticks' -ex 'bt 4' -ex finish -ex 'printf "after tick: pid=%d slice=%d need_resched=%d ticks=%lu\n", current->pid, current->time_slice, current->need_resched, ticks' -ex detach
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Breakpoint 1 at 0xffffffffc0205ab2: file kern/schedule/default_sched.c, line 60.
+
+Breakpoint 1, RR_proc_tick (rq=0xffffffffc02b8130 <__rq>, proc=0xffffffffc04b9500) at kern/schedule/default_sched.c:60
+60	    if (proc->time_slice > 0) {
+before tick: pid=3 slice=1 need_resched=0 ticks=5
+#0  RR_proc_tick (rq=0xffffffffc02b8130 <__rq>, proc=0xffffffffc04b9500) at kern/schedule/default_sched.c:60
+#1  0xffffffffc0200bf6 in interrupt_handler (tf=<optimized out>) at kern/trap/trap.c:108
+#2  interrupt_handler (tf=<optimized out>) at kern/trap/trap.c:100
+#3  0xffffffffc0200d3e in trap_dispatch (tf=<optimized out>) at kern/trap/trap.c:158
+interrupt_handler (tf=<optimized out>) at kern/trap/trap.c:110
+110	        if (ticks % TICK_NUM == 0) {
+after tick: pid=3 slice=0 need_resched=1 ticks=5
+[Inferior 1 (process 1) detached]

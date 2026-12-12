@@ -1,0 +1,76 @@
+{
+  "source_files": 113,
+  "source_manifest_sha256": "807377fa418e373d2bbfcbb69b2e4b33636db369dfcff40f8bd0fa6c90035b92",
+  "hello_image_sha256": "9951b4f49cb7e897440f27d2ee22436f8e099b9ddcb018419659eaac281c1b5f",
+  "rr_a_workload_image_sha256": "1c02d3f25ab233a4d3eb966bf6025eff8b8625b8c3c93c79265e7901ef86c1ba",
+  "verified_timer_rotations": 2,
+  "run_ring": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "rotation_events": [
+    {
+      "tick": 20,
+      "from_pid": 4,
+      "to_pid": 5,
+      "queued": 3
+    },
+    {
+      "tick": 25,
+      "from_pid": 5,
+      "to_pid": 6,
+      "queued": 3
+    },
+    {
+      "tick": 30,
+      "from_pid": 6,
+      "to_pid": 7,
+      "queued": 3
+    },
+    {
+      "tick": 35,
+      "from_pid": 7,
+      "to_pid": 4,
+      "queued": 3
+    },
+    {
+      "tick": 40,
+      "from_pid": 4,
+      "to_pid": 5,
+      "queued": 3
+    },
+    {
+      "tick": 45,
+      "from_pid": 5,
+      "to_pid": 6,
+      "queued": 3
+    },
+    {
+      "tick": 50,
+      "from_pid": 6,
+      "to_pid": 7,
+      "queued": 3
+    },
+    {
+      "tick": 55,
+      "from_pid": 7,
+      "to_pid": 4,
+      "queued": 3
+    }
+  ],
+  "fresh_pcb_observations": 8,
+  "sie_after_real_context_switch": [
+    "RR-SIE SWITCH worker=0 pid=2 entry=0 restored=0",
+    "RR-SIE SWITCH worker=1 pid=3 entry=0 restored=0",
+    "RR-SIE SWITCH worker=0 pid=2 entry=1 restored=1",
+    "RR-SIE SWITCH worker=1 pid=3 entry=1 restored=1"
+  ],
+  "resource_counters": [
+    "RR-KTHREAD PASS order=A0,B0,A1,B1 pages_before=31544 pages_after=31544",
+    "RR-RESOURCES PASS pages_before=31544 pages_after=31544 processes=2 queue=0"
+  ],
+  "pass": true,
+  "full_grade": "not run"
+}

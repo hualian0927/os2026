@@ -1,0 +1,44 @@
+{
+  "hello": {
+    "pass": true,
+    "expected_marker": "hello pass.",
+    "observed": [
+      "sched class: RR_scheduler",
+      "hello pass.",
+      "all user-mode processes have quit.",
+      "init check memory pass."
+    ]
+  },
+  "yield": {
+    "pass": true,
+    "expected_marker": "yield pass.",
+    "observed": [
+      "sched class: RR_scheduler",
+      "kernel_execve: pid = 2, name = \"yield\".",
+      "yield pass.",
+      "all user-mode processes have quit.",
+      "init check memory pass."
+    ]
+  },
+  "spin": {
+    "pass": true,
+    "expected_marker": "spin may pass.",
+    "observed": [
+      "sched class: RR_scheduler",
+      "I am the child. spinning ...",
+      "spin may pass.",
+      "all user-mode processes have quit.",
+      "init check memory pass."
+    ]
+  },
+  "forktest": {
+    "pass": true,
+    "expected_marker": "forktest pass.",
+    "observed": [
+      "sched class: RR_scheduler",
+      "forktest pass.",
+      "all user-mode processes have quit.",
+      "init check memory pass."
+    ]
+  }
+}

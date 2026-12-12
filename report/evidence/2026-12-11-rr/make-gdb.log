@@ -1,0 +1,33 @@
+$ make gdb GDB_PORT=58321 V=
+GDB input:
+set confirm off
+set pagination off
+hbreak schedule
+continue
+p current->pid
+p sched_class->name
+bt 3
+detach
+quit
+/home/lhl/anaconda3/envs/os2026/bin/gdb-multiarch -q bin/kernel \
+	-ex 'set architecture riscv:rv64' \
+	-ex 'target remote 127.0.0.1:58321'
+Reading symbols from bin/kernel...
+The target architecture is set to "riscv:rv64".
+Remote debugging using 127.0.0.1:58321
+0x0000000000001000 in ?? ()
+(gdb) (gdb) (gdb) Hardware assisted breakpoint 1 at 0xffffffffc0205d6a: file kern/sync/sync.h, line 13.
+(gdb) Continuing.
+
+Breakpoint 1, schedule () at kern/sync/sync.h:13
+13	    if (read_csr(sstatus) & SSTATUS_SIE)
+(gdb) $1 = 0
+(gdb) $2 = 0xffffffffc02083a8 "RR_scheduler"
+(gdb) #0  schedule () at kern/sync/sync.h:13
+#1  0xffffffffc0204706 in cpu_idle () at kern/process/proc.c:351
+#2  0xffffffffc02000b2 in kern_init () at kern/init/init.c:47
+(More stack frames follow...)
+(gdb) Detaching from program: /home/lhl/os2026/lab6/lab6_new/bin/kernel, process 1
+Ending remote debugging.
+[Inferior 1 (process 1) detached]
+(gdb) 

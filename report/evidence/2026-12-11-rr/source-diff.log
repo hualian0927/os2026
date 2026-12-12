@@ -1,0 +1,20 @@
+Archive SHA-256: c12e4a0fb1b81015706cb48f8a2d46cb01c89f8ef0abd0dcec2df0969580f54d
+Original files verified in extracted baseline: 113
+Modified source files relative to archive:
++ 16 - 21  Makefile
++  8 -  1  kern/init/entry.S
++  2 -  1  kern/init/init.c
++127 -  0  kern/mm/default_pmm.c
++ 48 -  3  kern/mm/kmalloc.c
++309 -  6  kern/mm/pmm.c
++ 23 -  0  kern/mm/vmm.c
++632 -  1  kern/process/proc.c
++ 36 -  0  kern/process/switch.S
++ 70 -  1  kern/schedule/default_sched.c
++ 28 -  1  kern/schedule/sched.c
++114 -  2  kern/syscall/syscall.c
++ 48 -  1  kern/trap/trap.c
++ 47 -  0  kern/trap/trapentry.S
++ 24 - 40  user/libs/syscall.c
+Scoring/tools, user test programs, and Stride skeleton match archive.
+Trailing whitespace in added/replaced lines: none
