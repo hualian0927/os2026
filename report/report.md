@@ -8,7 +8,7 @@
 | **小组成员** | 李华濂（2412351）、肖子昂（2412181）、杨昊冉（2312115） |
 | **完成日期** |  |
 | **成员 A 阶段整理日期** | 2026-12-12 |
-| **当前提交范围** | 前序依赖迁移、启动与调试适配、模块一、模块二 RR 及独立验收 |
+| **当前提交范围** | 成员 A 的前序迁移、模块一和 RR 基线；肖子昂的 Stride 算法与主机级独立检查 |
 
 ### 小组分工
 
@@ -41,7 +41,7 @@
 | 成员 | AI 编程工具 | 底层模型 | 备注 |
 | --- | --- | --- | --- |
 | 李华濂（2412351） | Codex（VS Code） | GPT-6 | 源码与题目核对、迁移、RR 实现、独立验收和报告整理 |
-| 肖子昂（2412181） |  |  |  |
+| 肖子昂（2412181） | Codex | GPT-6 | 模块三 Stride 代码、推导、边界测试与报告 |
 | 杨昊冉（2312115） |  |  |  |
 
 [工具版本记录](evidence/2026-12-12-rr-handoff/run-02/toolchain.log) · [实际提示词记录](prompt.md)
@@ -184,11 +184,25 @@ RR 让持续就绪的同类任务轮流获得 CPU 机会，且能防止用户态
 
 #### 模块功能描述
 
+肖子昂完成 `default_sched_stride.c` 的比较器、初始化、入队、出队、最小 stride 选择、时间片 tick 和 `stride_sched_class`。使用已有斜堆维护就绪集合，进程归属、节点状态和 `proc_num` 同步更新。选择回调先累计 pass，再由通用框架立即摘除被选进程，保持堆中其他节点顺序不受影响。
+
+使用 `BIG_STRIDE=2^31-1`，以无符号半区间序列比较处理 32 位回绕。新建零 stride 进程从堆当前虚拟时间起步；已经运行过的进程即使 stride 自然回绕为零也保留其累计值。优先级零按1处理，pass至少为1，时间片耗尽只设置 `need_resched`，不在调度策略回调中直接切换。算法前置条件、优先级比例推导和限制见[模块三实现说明](模块三Stride实现说明.md)。
+
 #### 最终提示词
+
+本轮实现规格全文收录于[模块三说明](模块三Stride实现说明.md#本次实现提示词规格)，并明确标注为依据题目和分工整理的规格文本，不冒充历史逐字对话。
 
 #### 实现迭代过程
 
+本地独立 harness 首轮发现回绕比较方向写反，针对 `a=0xfffffff0`、`b=0x10` 增加反向断言并修正；随后加入同节点比较、重复入队与 Sanitizer 检查。最终生产 Stride 源码、实际 skew heap 和未修改的原 `tools/test_lab6.c` Stride 断言在 `-O0/-O2` 下均通过主机 ASan/UBSan 测试。测试 shim 只处理 host 与 RISC-V/框架头的差异，未替代 Stride 算法。 [检查脚本](tests/stride/run.py) · [测试源码](tests/stride/check.c) · [日志](evidence/2026-12-19-stride/host-check.log)
+
+公共 `sched_init()` 保持 RR 默认绑定，由成员 A 按分工负责策略绑定；本轮不直接修改该共享入口。当前主机没有 RISC-V GCC 和 QEMU，因此还没有 RV64 生产对象构建、真实 `priority.c` 份额运行或完整 `make grade` 证据。杨昊冉的独立 Stride 验收和全策略集成仍待完成。
+
 #### 优先级比例证明与实验
+
+令持续就绪进程 i 的权重为 `w_i`，每获得一个等长时间片，stride 增加约 `BIG_STRIDE/w_i`。调度器总选最小 stride，因此一段长运行中，各进程累计虚拟服务量的偏差至多约一个最大 pass。由 `n_i*BIG_STRIDE/w_i ≈ n_j*BIG_STRIDE/w_j` 得 `n_i/n_j ≈ w_i/w_j`。这解释了运行时间片数与优先级成比例。
+
+主机参考模型让优先级1和3的两个进程竞争80,000次选择，分别断言低权重获得19,000–21,000次，高权重获得59,000–61,000次；同时检查 stride 跨 `UINT32_MAX` 的选择顺序、空队列、任意摘除、零/超大权重及 tick 边界。该实验验证算法逻辑和比例趋势，不测量 QEMU 的真实抢占或墙钟公平性。
 
 ### Challenge 1　其他基本调度算法
 
@@ -208,6 +222,7 @@ RR 让持续就绪的同类任务轮流获得 CPU 机会，且能防止用户态
 conda activate os2026
 make -C code -j4 build-hello
 make -C code qemu
+python3 report/tests/stride/run.py
 
 LAB6_REPORT_RUN=$(mktemp -d /tmp/lab6-report-run.XXXXXX)
 python3 report/evidence/2026-12-12-rr-handoff/verify_rr.py --output "$LAB6_REPORT_RUN/log"
@@ -224,6 +239,7 @@ python3 report/evidence/2026-12-12-rr-handoff/verify_rr.py --output "$LAB6_REPOR
 | 定时器与调度点 | 空 `current` 的两次真实定时中断均计数，调度转发为 0。idle 的节拍置标志。普通内核线程耗尽余额后仍在原上下文，随后在显式调度点切换 |
 | SIE 和上下文切换 | 两个内核线程按 `A0 → B0 → A1 → B1` 运行，从切换恢复后 SIE 初值 0 和 1 各自保持 |
 | 用户态 RR 与回收 | 四个用户进程按 `4 → 5 → 6 → 7 → 4` 连续轮转两圈，相邻切换间隔 5 tick。最终空闲页数为 31544，进程数为 2，队列为空 |
+| Stride 算法主机模型 | 实际生产 Stride C 源码和斜堆在 `-O0/-O2` ASan/UBSan 下通过，覆盖回绕和1:3长期份额；不代表 RV64 内核运行 |
 
 最终验收记录的两圈切换点为 21、26、31、36 和 41、46、51、56 tick。日志中，这八次切换均有 `RR-TICK`、`RR-SAFE`、`RR-SELECT` 三条连续记录，分别对应标志置位、用户 Trap 尾部及选中后摘除。构建保留了原包 `testbss.c` 的数组越界警告。 [完整实测结果](evidence/2026-12-12-rr-handoff/run-02/result.json) · [串口日志](evidence/2026-12-12-rr-handoff/run-02/rr_a_workload-qemu.log)
 
@@ -242,6 +258,8 @@ python3 report/evidence/2026-12-12-rr-handoff/verify_rr.py --output "$LAB6_REPOR
 ### 5.4 完整 `make grade` 结果
 
 <!-- Stride 联调后填写正式成绩、原始输出和截图。 -->
+
+Stride 生产回调已实现，但 `sched_init()` 仍由公共绑定维护者保留默认 RR，QEMU/RISC-V 工具链当前不可用。本报告不声称双算法评分或 Stride 用户态比例已经在真实内核通过；集成后补录原始成绩、输出与截图。
 
 ## 六、实验总结与收获
 

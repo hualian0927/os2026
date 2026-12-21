@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-19",
+  "production_file": "code/kern/schedule/default_sched_stride.c",
+  "checks": [
+    "-O0 host compile and run with AddressSanitizer/UndefinedBehaviorSanitizer",
+    "-O2 host compile and run with AddressSanitizer/UndefinedBehaviorSanitizer",
+    "empty queue and queue accounting",
+    "duplicate enqueue and arbitrary-node removal",
+    "32-bit serial comparison across wraparound",
+    "priority zero and very large priority progress",
+    "time-slice exhaustion and need_resched",
+    "80,000 dispatches at priority ratio 1:3",
+    "original tools/test_lab6.c Stride test called unchanged"
+  ],
+  "result": "PASS",
+  "not_run": [
+    "RV64 production build: riscv64-unknown-elf-gcc/ld unavailable on this host",
+    "QEMU user priority workload: qemu-system-riscv64 unavailable on this host",
+    "full make grade: requires RV64 toolchain, QEMU, and integration switching sched_init to stride_sched_class"
+  ],
+  "public_binding": "sched_init remains RR as assigned to the shared framework owner"
+}
