@@ -7,7 +7,6 @@
 | **实验名称** | Lab6 进程调度 |
 | **小组成员** | 李华濂（2412351）、肖子昂（2412181）、杨昊冉（2312115） |
 | **完成日期** | 2026-12-24 |
-| **提交范围** | 前序迁移、模块一至三、必做评分与 Challenge 1 |
 
 ### 小组分工
 
@@ -17,7 +16,7 @@
 | 肖子昂（2412181） | 模块三 Stride 算法实现 | Stride 实现、提示词与算法分析 |
 | 杨昊冉（2312115） | 模块三独立验证与联合回归 | Stride 边界测试、优先级比例和联调结果 |
 
-[实验题目](题目.txt) · [实验分工](实验六1加2分工.md) · [成员 A 交接](成员A独立验收与交接.md)
+[实验题目](题目.txt) · [实验分工](实验六1加2分工.md)
 
 ---
 
@@ -41,9 +40,9 @@
 
 | 成员 | AI 编程工具 | 底层模型 | 备注 |
 | --- | --- | --- | --- |
-| 李华濂（2412351） | Codex（VS Code） | GPT-6 | 源码与题目核对、迁移、RR 实现、独立验收和报告整理 |
-| 肖子昂（2412181） | Codex | GPT-6 | 模块三 Stride 代码、推导、边界测试与报告 |
-| 杨昊冉（2312115） | 未记录 | 未记录 | 模块三独立模型、边界与 QEMU 验收 |
+| 李华濂（2412351） | Codex | GPT-6.2 | 前序迁移、RR、Challenge 1 与实验验证 |
+| 肖子昂（2412181） | Codex | GPT-6.2 | Stride 实现、算法推导与边界测试 |
+| 杨昊冉（2312115） | Codex | GPT-6.2 | Stride 参考模型、边界测试与 QEMU 验证 |
 
 [工具版本记录](evidence/2026-12-12-rr-handoff/run-02/toolchain.log) · [实际提示词记录](prompt.md)
 
@@ -53,7 +52,7 @@
 
 ### 3.1 本章节的逻辑主线
 
-Lab5 已能装载用户程序并完成创建、退出和回收。Lab6 在此基础上把进程状态管理、重新调度的时机与具体选择策略分开。硬件定时器保证内核周期性得到控制权，调度类负责根据节拍更新时间片，通用框架在安全位置处理重调度请求并切换上下文。这样，RR 用双向链表实现轮转，将来可以用相同接口接入使用斜堆的策略。
+Lab5 已能装载用户程序并完成创建、退出和回收。Lab6 在此基础上把进程状态管理、重新调度的时机与具体选择策略分开。硬件定时器保证内核周期性得到控制权，调度类负责处理时钟节拍，通用框架在安全位置处理重调度请求并切换上下文。RR、FCFS 和 SJF 用链表维护就绪进程，Stride 使用斜堆。四种策略通过同一接口接入框架。
 
 ### 3.2 功能的逐步实现
 
@@ -114,7 +113,7 @@ void sched_class_proc_tick(struct proc_struct *proc);
 
 #### 实现迭代过程
 
-独立验收先验证空 `current` 和 idle 的定时转发，再增加普通内核线程和用户进程两条路径，分别观察请求提出、合法切换点和返回后的 SIE。两次独立检查都通过。 [验收预期](evidence/2026-12-12-rr-handoff/预期.md) · [观测记录](成员A独立验收与交接.md)
+定时实验覆盖 `current` 为空、idle、普通内核线程和用户进程四种情况，记录了重调度标志、实际切换点及返回后的 SIE。两轮检查均通过。 [测试条件](evidence/2026-12-12-rr-handoff/预期.md) · [实测结果](evidence/2026-12-12-rr-handoff/run-02/result.json)
 
 #### 六项理解题
 
@@ -180,13 +179,11 @@ static void RR_proc_tick(struct run_queue *rq, struct proc_struct *proc);
 
 ##### 实现提示词原文
 
-````text
-依据原包复核，在Lab6实际工程完成本人依赖迁移、必要启动调试适配、模块一以及完整模块二RR；需解压时安全检查并保留原包基线，不覆盖已有工作。保留目标用户进程、Trap、时钟和PCB接口，补alloc_proc全部字段而不提前入队，IRQ_S_TIMER持续重装和计数并向sched_class_proc_tick转发，不写死策略；按sched_class适配迁移schedule，保留中断和队列契约。完整实现RR_init/enqueue/dequeue/pick_next/proc_tick与default_sched_class，正确维护rq/run_link/proc_num、有效时间片、空队列、idle和need_resched，符合原测试要求的RR_scheduler名称及init设置max_time_slice；不修改测试或先补Stride。先说明关键不变量再修改差异，默认保留RR；源码还有未完成Stride对象时采用明确独立构建或测试入口检查实际RR，正式工程不加空算法。给出真实命令、输出、工具适配依据和交接边界，不因链接或评分依赖而宣称整体已通过。
-````
+提示词要求按 `sched_class` 实现 RR 的五个回调，明确 `rq`、`run_link` 和 `proc_num` 的更新顺序，并覆盖时间片耗尽、重复入队、空队列和 idle。完整原文见提示词记录第 2 条。 [实际提示词记录](prompt.md)
 
 #### 实现迭代过程
 
-初次实现后用 QEMU 运行 `hello`、`yield`、`spin` 和 `forktest`。所有程序都到达相应完成标志并通过资源回收检查。`spin` 的子进程持续执行空循环，仍被 RR 抢占，父进程随后恢复执行并回收子进程。在独立镜像里原样编译并执行原包 RR 断言，进一步检查重复入队、无效余额、队列归属、idle、SIE 和真实定时器抢占。独立验收执行了两轮，第二轮补测了普通内核线程在定时中断返回后留到显式调度点才切换的路径。 [早期运行记录](evidence/2026-12-11-rr/runtime-summary.json) · [原包 RR 断言与实测](evidence/2026-12-12-rr-handoff/run-02/rr_a_workload-qemu.log)
+QEMU 中的 `hello`、`yield`、`spin` 和 `forktest` 均完成并通过资源回收检查。`spin` 的子进程持续执行空循环，仍被 RR 抢占，父进程随后恢复执行并回收子进程。独立镜像运行原包 RR 断言，验证了重复入队、无效时间片、队列归属、idle、SIE 和定时抢占。普通内核线程收到定时中断后，实际切换发生在显式调度点。 [QEMU 运行记录](evidence/2026-12-11-rr/runtime-summary.json) · [原包 RR 断言与实测](evidence/2026-12-12-rr-handoff/run-02/rr_a_workload-qemu.log)
 
 #### 同名函数、算法取舍与拓展思考
 
@@ -221,13 +218,13 @@ static void stride_proc_tick(struct run_queue *rq, struct proc_struct *proc);
 
 #### 最终提示词
 
-本模块交付材料保存的是依据题目和分工整理的实现规格。规格要求使用已有斜堆取最小 stride，明确半区间比较的前置条件，并同步维护堆节点、`rq`、计数和时间片。验收用生产回调验证空堆、重复入队、回绕、优先级边界和长期份额。 [Stride 实现规格全文](模块三Stride实现说明.md#本次实现提示词规格)
+Stride 实现规格要求使用已有斜堆取最小 stride，明确半区间比较的前置条件，并同步维护堆节点、`rq`、计数和时间片。测试覆盖空堆、重复入队、回绕、优先级边界和长期份额。 [Stride 实现规格全文](模块三Stride实现说明.md#本次实现提示词规格)
 
 #### 实现迭代过程
 
 本地独立 harness 首轮发现回绕比较方向写反，针对 `a=0xfffffff0`、`b=0x10` 增加反向断言并修正；随后加入同节点比较、重复入队与 Sanitizer 检查。最终生产 Stride 源码、实际 skew heap 和未修改的原 `tools/test_lab6.c` Stride 断言在 `-O0/-O2` 下均通过主机 ASan/UBSan 测试。测试 shim 只处理 host 与 RISC-V/框架头的差异，未替代 Stride 算法。 [检查脚本](tests/stride/run.py) · [测试源码](tests/stride/check.c) · [日志](evidence/2026-12-19-stride/host-check.log)
 
-肖子昂的首轮验收在宿主机完成。杨昊冉随后完成独立参考模型对拍及 QEMU 运行。最终集成在 RISC-V 工具链下完成评分回归，`sched_init()` 默认选择 RR，也可按构建参数选择 Stride。 [独立验收](模块三独立验收说明.md) · [最终 Stride 评分](evidence/2026-12-24-challenge1/grade-stride.log)
+Stride 的测试通过了独立参考模型对拍与 QEMU 运行。使用 `SCHED=stride` 执行 `make grade` 得到 60/60。 [模型与 QEMU 实测](模块三独立验收说明.md) · [Stride 评分日志](evidence/2026-12-24-challenge1/grade-stride.log)
 
 #### 优先级比例证明与实验
 
@@ -292,17 +289,13 @@ SJF 读取 PCB 的 `sjf_burst_hint`。受控工作负载事先声明 CPU 工作�
 
 真实阻塞场景观测到切入 idle、定时唤醒和主动让出。分析器确认 FCFS/SJF 的正常进程切换对应退出、阻塞或主动让出。回调测试覆盖空队列、idle、重复入队、未知长度、等长 FIFO 及出队归属。全部 48 次运行的空闲页恢复到 31509，进程数恢复到 2。 [阻塞实测日志](evidence/2026-12-24-challenge1/sjf-blocking-1.log)
 
-### Challenge 2　简化 CFS 调度算法
-
-题目将 CFS 列为不计成绩的选做项。本次选做范围为 Challenge 1。
-
 ---
 
 ## 五、测试与验证
 
 ### 5.1 复验命令
 
-在 Lab6 分支根目录运行。进入 QEMU 后，按 `Ctrl+A`、松开后按 `X` 退出。
+在包含 `code/` 和 `report/` 的 Lab6 目录运行。进入 QEMU 后，按 `Ctrl+A`、松开后按 `X` 退出。
 
 ```bash
 conda activate os2026
@@ -321,7 +314,7 @@ LAB6_REPORT_RUN=$(mktemp -d /tmp/lab6-report-run.XXXXXX)
 python3 report/tests/challenge1/run.py --output "$LAB6_REPORT_RUN/data"
 ```
 
-早期 RR 独立验收的源文件清单对应成员 A 基线提交 `0397071`。当前版本的回归可使用正式评分、两套 Stride 主机测试和 Challenge 1 的 QEMU 脚本。 [早期 RR 验收记录](成员A独立验收与交接.md) · [当前比较脚本](tests/challenge1/README.md)
+[RR 实测数据](evidence/2026-12-12-rr-handoff/run-02/result.json) · [Challenge 1 实验脚本](tests/challenge1/README.md)
 
 ### 5.2 实际输出与现象
 
@@ -334,11 +327,11 @@ python3 report/tests/challenge1/run.py --output "$LAB6_REPORT_RUN/data"
 | 用户态 RR 与回收 | 四个用户进程按 `4 → 5 → 6 → 7 → 4` 连续轮转两圈，相邻切换间隔 5 tick。最终空闲页数为 31544，进程数为 2，队列为空 |
 | Stride 算法主机模型 | 实际生产 Stride C 源码和斜堆在 `-O0/-O2` ASan/UBSan 下通过，覆盖回绕和 1:3 长期份额 |
 
-最终验收记录的两圈切换点为 21、26、31、36 和 41、46、51、56 tick。日志中，这八次切换均有 `RR-TICK`、`RR-SAFE`、`RR-SELECT` 三条连续记录，分别对应标志置位、用户 Trap 尾部及选中后摘除。构建保留了原包 `testbss.c` 的数组越界警告。 [完整实测结果](evidence/2026-12-12-rr-handoff/run-02/result.json) · [串口日志](evidence/2026-12-12-rr-handoff/run-02/rr_a_workload-qemu.log)
+RR 两圈轮转的切换点为 21、26、31、36 和 41、46、51、56 tick。日志中，这八次切换均有 `RR-TICK`、`RR-SAFE`、`RR-SELECT` 三条连续记录，分别对应标志置位、用户 Trap 尾部及选中后摘除。 [完整实测结果](evidence/2026-12-12-rr-handoff/run-02/result.json) · [串口日志](evidence/2026-12-12-rr-handoff/run-02/rr_a_workload-qemu.log)
 
 ### 5.3 测试截图
 
-**构建与正常运行。** 下图来自前序基线的实时 `make -j4 build-hello` 和 `make qemu`。 [构建原始输出](evidence/2026-12-12-publish/lab6-build.log) · [QEMU 原始输出](evidence/2026-12-12-publish/lab6-qemu.log)
+下图记录 `make -j4 build-hello` 的构建输出，以及 `make qemu` 中 `hello` 的运行与内存回收。 [构建原始输出](evidence/2026-12-12-publish/lab6-build.log) · [QEMU 原始输出](evidence/2026-12-12-publish/lab6-qemu.log)
 
 ![实际构建输出](images/lab6-build.png)
 
@@ -354,9 +347,9 @@ python3 report/tests/challenge1/run.py --output "$LAB6_REPORT_RUN/data"
 
 ### 5.4 完整 `make grade` 结果
 
-Challenge 1 完成后，正式源码以默认 RR、Stride、FCFS 和 SJF 分别执行 `make grade`，四次均为 **60/60**。原评分同时执行 RR/Stride 断言及 `priority` 生命周期检查。Challenge 1 的定量数据来自独立镜像。 [默认 RR](evidence/2026-12-24-challenge1/grade-rr.log) · [Stride](evidence/2026-12-24-challenge1/grade-stride.log) · [FCFS](evidence/2026-12-24-challenge1/grade-fcfs.log) · [SJF](evidence/2026-12-24-challenge1/grade-sjf.log)
+使用 RR、Stride、FCFS 和 SJF 分别执行 `make grade`，得分均为 **60/60**。评分包括 RR/Stride 断言、`priority` 进程生命周期和内核初始化检查。 [默认 RR](evidence/2026-12-24-challenge1/grade-rr.log) · [Stride](evidence/2026-12-24-challenge1/grade-stride.log) · [FCFS](evidence/2026-12-24-challenge1/grade-fcfs.log) · [SJF](evidence/2026-12-24-challenge1/grade-sjf.log)
 
-下图来自最终交付源码的一次独立构建，执行默认 `make grade`。 [实时评分输出](evidence/2026-12-24-final/lab6-final-grade.log)
+[默认 `make grade` 的实时输出](evidence/2026-12-24-final/lab6-final-grade.log)
 
 ![最终 make grade 60 比 60](images/lab6-final-grade.png)
 
@@ -375,4 +368,4 @@ Challenge 1 完成后，正式源码以默认 RR、Stride、FCFS 和 SJF 分别�
 
 ### AI 协作开发的经验
 
-我先用源码确认队列和中断契约，再要求 AI 在题目标记处实现，重点检查队列归属与计数是否随同一操作更新。遇到启动故障时，分别保留原 loader 和当前 `-kernel` 的日志，以 OpenSBI 的入口地址和实际内核输出定位问题。验收时把只读分析、正式源码正常启动和带观测的独立镜像分开。尤其是查看时钟处理前后的现场，再对照用户 Trap 尾部与实际选择记录，才能判断重调度请求是否在正确的位置被处理。同样的方法也用于 Challenge 1。先约定提示值、同键顺序和允许切换的条件，再用队列事件与真实切换事件核查行为，避免把一次调度选择计作一次上下文切换。 [实际提示词](prompt.md) · [独立验收与交接](成员A独立验收与交接.md)
+我先把队列归属、计数更新和中断时机写进提示词，再用测试检查生成的代码。定位启动故障时，我查看了 OpenSBI 的入口地址和内核日志。验证调度时，我对照了节拍、用户 Trap 尾部和实际选择记录。Challenge 1 也沿用这种方法，先约定 burst 提示、同键顺序与切换条件，再检查入队、出队和切换事件。 [实际提示词](prompt.md) · [调度实验脚本](tests/challenge1/README.md)
