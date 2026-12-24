@@ -1,0 +1,21 @@
+{
+  "lab6-final-grade": {
+    "command": [
+      "make",
+      "grade"
+    ],
+    "image_sha256": "cbbb57c30e1e9c47947646a8c09ac55c3da8954e2ed3e50b6c996c1cf4f871f7",
+    "log_sha256": "93061a54ee915937a41ca1727b6f9a4d4c2e71d0a4a9a5e17714de16f95f726c",
+    "capture": "Visible Qt window receiving live PTY output"
+  },
+  "lab6-final-stride": {
+    "command": [
+      "make",
+      "SCHED=stride",
+      "qemu"
+    ],
+    "image_sha256": "47775a150f74800b3779223eb975d01d3aafdfde35222e718b51d0fabab74bef",
+    "log_sha256": "eebd69649db67af4a21ba530b4920e80a9ce8eb6546645020ff72addacee06de",
+    "capture": "Visible Qt window receiving live PTY output"
+  }
+}

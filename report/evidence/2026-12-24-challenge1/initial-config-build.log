@@ -1,0 +1,35 @@
+$ make -j4 build-ch1_blocking SCHED=rr
++ cc kern/init/entry.S
++ cc kern/init/init.c
++ cc kern/libs/readline.c
++ cc kern/libs/stdio.c
++ cc kern/debug/kdebug.c
++ cc kern/debug/kmonitor.c
++ cc kern/debug/panic.c
++ cc kern/driver/clock.c
++ cc kern/driver/console.c
++ cc kern/driver/dtb.c
++ cc kern/driver/intr.c
++ cc kern/driver/picirq.c
++ cc kern/trap/trap.c
++ cc kern/trap/trapentry.S
++ cc kern/mm/default_pmm.c
++ cc kern/mm/kmalloc.c
++ cc kern/mm/pmm.c
++ cc kern/mm/vmm.c
++ cc kern/process/entry.S
++ cc kern/process/proc.c
++ cc kern/process/switch.S
++ cc kern/schedule/ch1_bench.c
++ cc kern/schedule/default_sched.c
++ cc kern/schedule/default_sched_stride.c
++ cc kern/schedule/nonpreemptive_sched.c
++ cc kern/schedule/sched.c
++ cc kern/syscall/syscall.c
+kern/schedule/sched.c:9:10: fatal error: lab6_sched_config.h: No such file or directory
+    9 | #include <lab6_sched_config.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[1]: *** [Makefile:176: obj/kern/schedule/sched.o] Error 1
+make[1]: *** Waiting for unfinished jobs....
+make: *** [Makefile:264: build-ch1_blocking] Error 2

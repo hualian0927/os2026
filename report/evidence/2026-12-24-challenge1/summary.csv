@@ -1,0 +1,17 @@
+case,policy,repetitions,response_ms,wait_ms,turnaround_ms,switches,worker_switches
+blocking,fcfs,3,27.529,47.916,222.91,12,11
+blocking,rr,3,27.53,50.42,225.414,14,13
+blocking,sjf,3,15.022,22.651,197.654,13,11
+blocking,stride,3,27.532,55.419,230.412,15,14
+mixed,fcfs,3,100.797,100.796,145.82,4,4
+mixed,rr,3,47.875,63.251,108.276,7,7
+mixed,sjf,3,23.248,23.247,68.271,5,5
+mixed,stride,3,47.879,63.256,108.282,7,7
+simultaneous,fcfs,3,65.78,65.779,105.801,4,4
+simultaneous,rr,3,57.878,83.257,123.28,5,5
+simultaneous,sjf,3,45.76,45.759,85.781,5,5
+simultaneous,stride,3,57.881,83.263,123.286,7,7
+staggered,fcfs,3,45.785,45.784,83.306,4,4
+staggered,rr,3,30.509,43.258,80.781,5,5
+staggered,sjf,3,43.285,43.283,80.805,4,4
+staggered,stride,3,22.88,40.759,78.282,7,7

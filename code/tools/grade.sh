@@ -31,25 +31,10 @@ grep='grep'
 rm='rm -f'
 sed='sed'
 
-## symbol table
-sym_table='obj/kernel.sym'
-
-## gdb & gdbopts
-gdb="$(make_print GDB)"
-gdbport='1234'
-
-gdb_in="$(make_print GRADE_GDB_IN)"
-
 ## qemu & qemuopts
 qemu="$(make_print qemu)"
-
+qemuopts="$(make_print QEMUOPTS)"
 qemu_out="$(make_print GRADE_QEMU_OUT)"
-
-if $qemu -nographic -help | grep -q '^-gdb'; then
-    qemugdb="-gdb tcp::$gdbport"
-else
-    qemugdb="-s -p $gdbport"
-fi
 
 ## default variables
 default_timeout=30
@@ -121,47 +106,41 @@ fail() {
     part_pos=`expr $part_pos + $pts`
 }
 
-run_qemu() {
-    # Run qemu with serial output redirected to $qemu_out. If $brkfun is non-empty,
-    # wait until $brkfun is reached or $timeout expires, then kill QEMU
-    qemuextra=
-    if [ "$brkfun" ]; then
-        qemuextra="-S $qemugdb"
-    fi
+stop_qemu() {
+    kill "$pid" 2> /dev/null || true
+    wait "$pid" 2> /dev/null || true
+}
 
+run_qemu() {
     if [ -z "$timeout" ] || [ $timeout -le 0 ]; then
-        timeout=$default_timeout;
+        timeout=$default_timeout
     fi
 
     t0=$(get_time)
+    : > "$qemu_out"
     (
-        ulimit -t $timeout
-        exec $qemu -nographic $qemuopts -serial file:$qemu_out -monitor null -no-reboot $qemuextra
+        ulimit -t "$timeout"
+        exec $qemu $qemuopts -serial "file:$qemu_out" -monitor none -no-reboot
     ) > $out 2> $err &
     pid=$!
+    trap stop_qemu EXIT
+    trap 'exit 1' HUP INT TERM
 
-    # wait for QEMU to start
-    sleep 1
-
-    if [ -n "$brkfun" ]; then
-        # find the address of the kernel $brkfun function
-        brkaddr=`$grep " $brkfun\$" $sym_table | $sed -e's/ .*$//g'`
-        brkaddr_phys=`echo $brkaddr | sed "s/^c0/00/g"`
-        (
-            echo "target remote localhost:$gdbport"
-            echo "break *0x$brkaddr"
-            if [ "$brkaddr" != "$brkaddr_phys" ]; then
-                echo "break *0x$brkaddr_phys"
-            fi
-            echo "continue"
-        ) > $gdb_in
-
-        $gdb -batch -nx -x $gdb_in > /dev/null 2>&1
-
-        # make sure that QEMU is dead
-        # on OS X, exiting gdb doesn't always exit qemu
-        kill $pid > /dev/null 2>&1
-    fi
+    # init_main enters the monitor after reaping users and checking resources.
+    remaining=$((timeout * 10))
+    while kill -0 "$pid" 2> /dev/null; do
+        if $grep -Fq 'Welcome to the kernel debug monitor!!' "$qemu_out"; then
+            break
+        fi
+        if [ "$remaining" -eq 0 ]; then
+            printf '\nQEMU did not reach the kernel monitor within %s seconds.\n' "$timeout" >&2
+            break
+        fi
+        sleep 0.1
+        remaining=$((remaining - 1))
+    done
+    stop_qemu
+    trap - EXIT HUP INT TERM
 }
 
 build_run() {
@@ -172,7 +151,7 @@ build_run() {
     if $verbose; then
         echo "$make $@ ..."
     fi
-    $make $makeopts $@ 'DEFS+=-DDEBUG_GRADE' > $out 2> $err
+    $make $makeopts $@ > $out 2> $err
 
     if [ $? -ne 0 ]; then
         echo $make $@ failed
@@ -192,19 +171,9 @@ check_result() {
     show_check_tag "$1"
     shift
 
-    # give qemu some time to run (for asynchronous mode)
-    if [ ! -s $qemu_out ]; then
-        sleep 4
-    fi
-
-    if [ ! -s $qemu_out ]; then
-        fail > /dev/null
-        echo 'no $qemu_out'
-    else
-        check=$1
-        shift
-        $check "$@"
-    fi
+    check=$1
+    shift
+    "$check" "$@"
 }
 
 check_regexps() {
@@ -316,19 +285,6 @@ quick_check() {
     shift
     check_result "$tag" check_regexps "$@"
 }
-
-## kernel image
-osimg=$(make_print ucoreimg)
-
-## swap image
-swapimg=$(make_print swapimg)
-
-## set default qemu-options
-# qemuopts="-hda $osimg -drive file=$swapimg,media=disk,cache=writeback"
-qemuopts="-machine virt -nographic -bios default -device loader,file=bin/ucore.img,addr=0x80200000"
-
-## set break-function, default is readline
-brkfun=readline
 
 default_check() {
     pts=10

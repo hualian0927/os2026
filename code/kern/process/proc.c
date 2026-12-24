@@ -912,8 +912,7 @@ init_main(void *arg)
     assert(nr_free_pages() == free_pages_store);
     cprintf("all user-mode processes have quit.\n");
     cprintf("init check memory pass.\n");
-    /* init is the orphan reaper and must not return to do_exit. The monitor
-     * also preserves the grading script's existing readline breakpoint. */
+    /* Keep the orphan reaper alive and enter the monitor after all checks. */
     for (;;) {
         kmonitor(NULL);
     }

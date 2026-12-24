@@ -6,15 +6,14 @@
 | --- | --- |
 | **实验名称** | Lab6 进程调度 |
 | **小组成员** | 李华濂（2412351）、肖子昂（2412181）、杨昊冉（2312115） |
-| **完成日期** |  |
-| **成员 A 阶段整理日期** | 2026-12-12 |
-| **当前提交范围** | 成员 A 的前序迁移、模块一和 RR 基线；肖子昂的 Stride 算法与主机级独立检查 |
+| **完成日期** | 2026-12-24 |
+| **提交范围** | 前序迁移、模块一至三、必做评分与 Challenge 1 |
 
 ### 小组分工
 
 | 成员 | 负责的练习或模块 | 报告分工 |
 | --- | --- | --- |
-| 李华濂（2412351） | 前序依赖迁移、模块一、完整 RR 与独立验收，后续负责扩展练习 | 前序迁移、模块一与二、验收和交接 |
+| 李华濂（2412351） | 前序迁移、模块一、RR、评分集成和 Challenge 1 | 前序迁移、模块一与二、Challenge 1、联合评分与报告整合 |
 | 肖子昂（2412181） | 模块三 Stride 算法实现 | Stride 实现、提示词与算法分析 |
 | 杨昊冉（2312115） | 模块三独立验证与联合回归 | Stride 边界测试、优先级比例和联调结果 |
 
@@ -26,8 +25,10 @@
 
 1. 理解从进程唤醒、定时器节拍到上下文切换的完整路径，说明运行中的进程与就绪队列成员的区别。
 2. 掌握 uCore 的调度类接口，实现默认 Round Robin（RR）调度，处理队列、时间片和 idle 边界。
-3. 理解按优先级分配 CPU 时间的目标，并为后续 Stride 策略接入保留统一接口。
-4. 通过实际编译、QEMU 运行和独立断言，验证 AI 辅助实现是否符合源码契约。
+3. 实现并验收基于斜堆的 Stride，理解虚拟服务量与按优先级分配时间片的关系。
+4. 使用独立断言和 QEMU 验证实现，定量比较 RR、Stride、FCFS 和 SJF 的表现。
+
+---
 
 ## 二、实验环境
 
@@ -42,9 +43,11 @@
 | --- | --- | --- | --- |
 | 李华濂（2412351） | Codex（VS Code） | GPT-6 | 源码与题目核对、迁移、RR 实现、独立验收和报告整理 |
 | 肖子昂（2412181） | Codex | GPT-6 | 模块三 Stride 代码、推导、边界测试与报告 |
-| 杨昊冉（2312115） |  |  |  |
+| 杨昊冉（2312115） | 未记录 | 未记录 | 模块三独立模型、边界与 QEMU 验收 |
 
 [工具版本记录](evidence/2026-12-12-rr-handoff/run-02/toolchain.log) · [实际提示词记录](prompt.md)
+
+---
 
 ## 三、实验整体逻辑分析
 
@@ -57,13 +60,16 @@ Lab5 已能装载用户程序并完成创建、退出和回收。Lab6 在此基�
 1. 先按 Lab6 源码中的旧实验标记迁回内存、Trap、系统调用和进程生命周期基础，确保内核可启动、用户程序可退出并回收。
 2. 初始化 PCB 的调度字段，先在启动时绑定策略，再创建会进入就绪队列的进程。定时器统一通过调度类接收节拍。
 3. 实现 RR 的五个回调，让已完成的通用框架按定义进行入队、选择、出队和时间片轮转。
-4. 分别用正常镜像和独立 RR 镜像验证启动、队列边界与真实切换，为后续 Stride 联调提供可校验的基线。
+4. 验证 RR 的启动、队列边界与真实切换，再接入 Stride，核对斜堆、回绕比较和优先级份额。
+5. 将 FCFS 和 SJF 接入同一个策略入口，使用相同负载比较四种策略，并回归原评分。
+
+---
 
 ## 四、实验内容与实现
 
 ### 前序依赖迁移与启动适配
 
-**负责人** 李华濂（2412351）
+**负责人**　李华濂（2412351）
 
 #### 模块功能描述
 
@@ -83,9 +89,11 @@ Sv39 的非叶页表项采用仅有有效标志和页号的编码。还原原包
 
 ### 功能模块一　调度器框架准备、代码更新与理解
 
-**负责人** 李华濂（2412351）
+**负责人**　李华濂（2412351）
 
 #### 模块功能描述
+
+**需要实现或修改的函数**
 
 ```c
 static struct proc_struct *alloc_proc(void);
@@ -96,11 +104,17 @@ void schedule(void);
 void sched_class_proc_tick(struct proc_struct *proc);
 ```
 
+**功能说明**
+
 `alloc_proc()` 保留旧 PCB 字段初始化，令 `rq=NULL`，初始化自环的 `run_link` 与空斜堆节点，设置 `time_slice=0`、`lab6_stride=0`、`lab6_priority=1`。进程在地址空间、内核栈和上下文准备完毕后由唤醒路径首次入队。时钟中断每次重装下一次事件、递增 `ticks`，在 `current` 有效时调用 `sched_class_proc_tick(current)`。idle 的节拍只设置自身的重调度标志。 [PCB 初始化](../code/kern/process/proc.c#L92) · [时钟分支](../code/kern/trap/trap.c#L100) · [时钟转发](../code/kern/schedule/sched.c#L37)
 
-#### 最终提示词与实现迭代
+#### 最终提示词
 
-以[实现提示词原文](#实现提示词原文)完成更新，再根据实际源码回答框架问题。独立验收先验证空 `current` 和 idle 的定时转发，再增加普通内核线程和用户进程两条路径，分别观察请求提出、合法切换点和返回后的 SIE。两次独立检查都通过。 [验收预期](evidence/2026-12-12-rr-handoff/预期.md) · [观测记录](成员A独立验收与交接.md)
+本模块的提示词明确了 PCB 初始值、首次入队的时机、时钟节拍的接收者，以及由公共调度路径消费重调度标志的约束。 [实现提示词原文](#实现提示词原文)
+
+#### 实现迭代过程
+
+独立验收先验证空 `current` 和 idle 的定时转发，再增加普通内核线程和用户进程两条路径，分别观察请求提出、合法切换点和返回后的 SIE。两次独立检查都通过。 [验收预期](evidence/2026-12-12-rr-handoff/预期.md) · [观测记录](成员A独立验收与交接.md)
 
 #### 六项理解题
 
@@ -109,7 +123,7 @@ void sched_class_proc_tick(struct proc_struct *proc);
 3. **公共函数。** `sched_init()` 绑定策略和静态队列后调用 `init`。`wakeup_proc()` 修改进程状态并通过当前策略入队。`schedule()` 在本地关中断区清当前标志，对仍可运行且非 idle 的当前进程重新入队，通过策略选取并摘除进程，空队列选 idle。目标变化时才通过 `proc_run()` 调整地址空间与内核上下文。选择完成后运行进程的 `rq` 为空，恢复原调用者时按进入之前的值恢复 SIE。 [调度框架](../code/kern/schedule/sched.c#L49) · [进程切换](../code/kern/process/proc.c#L356)
 4. **启动与默认绑定。** `kern_entry` 建好启动映射及内核栈后进入 `kern_init()`。安装 Trap 向量并完成 PMM、PIC、VMM 初始化后，`sched_init()` 绑定 `default_sched_class` 指向 RR。然后 `proc_init()` 创建 idle 和 init，最后启用时钟、中断并进入 idle 循环。init 创建时已经需要入队，因此调度类必须先完成初始化。 [启动入口](../code/kern/init/entry.S#L6) · [初始化次序](../code/kern/init/init.c#L19)
 5. **完整调度流程。** 见下图。普通内核来源的定时中断返回原执行流。用户来源的 Trap 在派发结束后检查退出与重调度请求。idle 循环和等待、退出等路径还有显式调度点。 [Trap 尾部](../code/kern/trap/trap.c#L172)
-6. **切换策略。** 新策略提供单独的 `sched_class` 实例和五个回调，纳入编译后在 `sched_init()` 绑定已声明的实例。现有框架继续维护状态、调度时机和上下文切换。当前绑定发生在启动阶段，在线切换还需迁移已有成员和状态。 [策略声明](../code/kern/schedule/default_sched.h#L4) · [默认绑定](../code/kern/schedule/sched.c#L51)
+6. **切换策略。** 新策略提供单独的 `sched_class` 实例和五个回调，编译参数 `SCHED` 选择构建出的类，由 `sched_init()` 在启动时绑定。现有框架继续维护状态、调度时机和上下文切换。在线切换还需迁移已有成员和状态。 [策略声明](../code/kern/schedule/default_sched.h#L4) · [默认绑定](../code/kern/schedule/sched.c#L51)
 
 ```mermaid
 flowchart TD
@@ -136,9 +150,11 @@ flowchart TD
 
 ### 功能模块二　Round Robin 调度算法
 
-**负责人** 李华濂（2412351）
+**负责人**　李华濂（2412351）
 
 #### 模块功能描述
+
+**需要实现或修改的函数**
 
 ```c
 static void RR_init(struct run_queue *rq);
@@ -147,6 +163,8 @@ static void RR_dequeue(struct run_queue *rq, struct proc_struct *proc);
 static struct proc_struct *RR_pick_next(struct run_queue *rq);
 static void RR_proc_tick(struct run_queue *rq, struct proc_struct *proc);
 ```
+
+**功能说明**
 
 | 回调 | 具体实现和边界 |
 | --- | --- |
@@ -180,23 +198,36 @@ RR 让持续就绪的同类任务轮流获得 CPU 机会，且能防止用户态
 
 ### 功能模块三　Stride Scheduling 调度算法
 
-**负责人** 肖子昂（2412181）、杨昊冉（2312115）
+**负责人**　肖子昂（2412181）、杨昊冉（2312115）
 
 #### 模块功能描述
 
-肖子昂完成 `default_sched_stride.c` 的比较器、初始化、入队、出队、最小 stride 选择、时间片 tick 和 `stride_sched_class`。使用已有斜堆维护就绪集合，进程归属、节点状态和 `proc_num` 同步更新。选择回调先累计 pass，再由通用框架立即摘除被选进程，保持堆中其他节点顺序不受影响。
+**需要实现或修改的函数**
+
+```c
+static int proc_stride_comp_f(void *a, void *b);
+static void stride_init(struct run_queue *rq);
+static void stride_enqueue(struct run_queue *rq, struct proc_struct *proc);
+static void stride_dequeue(struct run_queue *rq, struct proc_struct *proc);
+static struct proc_struct *stride_pick_next(struct run_queue *rq);
+static void stride_proc_tick(struct run_queue *rq, struct proc_struct *proc);
+```
+
+**功能说明**
+
+肖子昂实现上述函数和 `stride_sched_class`。使用已有斜堆维护就绪集合，进程归属、节点状态和 `proc_num` 同步更新。选择回调先累计 pass，再由通用框架立即摘除被选进程，保持堆中其他节点顺序不受影响。
 
 使用 `BIG_STRIDE=2^31-1`，以无符号半区间序列比较处理 32 位回绕。新建零 stride 进程从堆当前虚拟时间起步；已经运行过的进程即使 stride 自然回绕为零也保留其累计值。优先级零按1处理，pass至少为1，时间片耗尽只设置 `need_resched`，不在调度策略回调中直接切换。算法前置条件、优先级比例推导和限制见[模块三实现说明](模块三Stride实现说明.md)。
 
 #### 最终提示词
 
-本轮实现规格全文收录于[模块三说明](模块三Stride实现说明.md#本次实现提示词规格)，并明确标注为依据题目和分工整理的规格文本，不冒充历史逐字对话。
+本模块交付材料保存的是依据题目和分工整理的实现规格。规格要求使用已有斜堆取最小 stride，明确半区间比较的前置条件，并同步维护堆节点、`rq`、计数和时间片。验收用生产回调验证空堆、重复入队、回绕、优先级边界和长期份额。 [Stride 实现规格全文](模块三Stride实现说明.md#本次实现提示词规格)
 
 #### 实现迭代过程
 
 本地独立 harness 首轮发现回绕比较方向写反，针对 `a=0xfffffff0`、`b=0x10` 增加反向断言并修正；随后加入同节点比较、重复入队与 Sanitizer 检查。最终生产 Stride 源码、实际 skew heap 和未修改的原 `tools/test_lab6.c` Stride 断言在 `-O0/-O2` 下均通过主机 ASan/UBSan 测试。测试 shim 只处理 host 与 RISC-V/框架头的差异，未替代 Stride 算法。 [检查脚本](tests/stride/run.py) · [测试源码](tests/stride/check.c) · [日志](evidence/2026-12-19-stride/host-check.log)
 
-公共 `sched_init()` 保持 RR 默认绑定，由成员 A 按分工负责策略绑定；本轮不直接修改该共享入口。当前主机没有 RISC-V GCC 和 QEMU，因此还没有 RV64 生产对象构建、真实 `priority.c` 份额运行或完整 `make grade` 证据。杨昊冉的独立 Stride 验收和全策略集成仍待完成。
+肖子昂的首轮验收在宿主机完成。杨昊冉随后完成独立参考模型对拍及 QEMU 运行。最终集成在 RISC-V 工具链下完成评分回归，`sched_init()` 默认选择 RR，也可按构建参数选择 Stride。 [独立验收](模块三独立验收说明.md) · [最终 Stride 评分](evidence/2026-12-24-challenge1/grade-stride.log)
 
 #### 优先级比例证明与实验
 
@@ -204,31 +235,93 @@ RR 让持续就绪的同类任务轮流获得 CPU 机会，且能防止用户态
 
 主机参考模型让优先级1和3的两个进程竞争80,000次选择，分别断言低权重获得19,000–21,000次，高权重获得59,000–61,000次；同时检查 stride 跨 `UINT32_MAX` 的选择顺序、空队列、任意摘除、零/超大权重及 tick 边界。该实验验证算法逻辑和比例趋势，不测量 QEMU 的真实抢占或墙钟公平性。
 
+最终 QEMU 使用 `SCHED=stride` 运行原 `priority.c`，五个子进程均退出，内存回收检查通过。工作量随优先级单调增大，归一化到优先级 1 后约为 `1 : 1.71 : 2.08 : 2.93 : 3.49`。`acc` 是固定计算循环的进度。有限时间、子进程依次创建以及父进程在启动阶段参与调度都会影响这一比值。持续就绪与等长时间片条件下的长期比例由上面的参考模型检验。 [最终 QEMU 原始输出](evidence/2026-12-24-final/lab6-final-stride.log) · [独立份额分析](模块三独立验收说明.md#二独立宿主机测试不复用-checkc-的断言)
+
+| 优先级 | PID | `acc` | 子进程退出时间（ms） |
+| ---: | ---: | ---: | ---: |
+| 1 | 3 | 436000 | 2020 |
+| 2 | 4 | 744000 | 2020 |
+| 3 | 5 | 908000 | 2010 |
+| 4 | 6 | 1276000 | 2010 |
+| 5 | 7 | 1520000 | 2010 |
+
 ### Challenge 1　其他基本调度算法
 
-**负责人** 李华濂（2412351）
+**负责人**　李华濂（2412351）
+
+#### 模块功能描述
+
+FCFS 和 SJF 复用 `sched_class` 的五个回调以及双向链表、`rq` 和 `proc_num`。两种算法都在队首选出进程，由框架负责摘除，队列为空时选择 idle。FCFS 尾插，入队和选择均为 O(1)。SJF 入队时扫描到第一个更长的任务并插在它前面，入队为 O(n)，选择为 O(1)。相同长度按入队先后排列。两种策略的时钟回调都保留现有重调度标志，任务会运行到阻塞、退出或主动让出。 [算法实现](../code/kern/schedule/nonpreemptive_sched.c) · [统一入口](../code/kern/schedule/sched.c#L52)
+
+SJF 读取 PCB 的 `sjf_burst_hint`。受控工作负载事先声明 CPU 工作量，测试控制器在任务首次放行和阻塞唤醒前写入下一段长度，主动让出时写入该段的剩余长度。普通进程提示初值为 0，使用 5 tick 作为估计。提示在任务入队前写入，队列内的排序键保持稳定。
+
+#### 最终提示词
+
+第 6 条提示词明确了两种策略的抢占规则、同键顺序和 burst 长度来源，也要求四种策略使用同一工作负载比较响应、等待、周转和切换次数。 [实际提示词](prompt.md) · [测试规格和复验命令](tests/challenge1/README.md)
+
+#### 实现迭代过程
+
+第一次构建缺少调度器配置头，因为将依赖挂到了 `obj/kernel/` 下的目标，实际 `sched.c` 对应 `obj/kern/schedule/`。改为匹配 Makefile 的实际对象路径后，在同一构建目录依次切换 `rr → fcfs → sjf → stride → rr`，每次 ELF 符号均与所选调度类一致。 [失败日志](evidence/2026-12-24-challenge1/initial-config-build.log) · [配置依赖](../code/Makefile#L176)
+
+#### 定量实验
+
+每种策略在同时到达、错峰到达、长短混合、阻塞唤醒四个场景各启动三次 QEMU，每次运行四个真实 fork 子进程，共 48 次启动和 192 个进程生命周期。各策略的释放 tick、计算循环、任务优先级和单 hart 虚拟时钟相同。运行期记录到达、入队、出队、切换、阻塞、唤醒与退出，资源回收后批量输出。 [测量环境](evidence/2026-12-24-challenge1/environment.json) · [负载定义](tests/challenge1/workloads.h)
+
+响应时间是到达至首次切入，等待时间累加就绪队列驻留时间，周转时间是到达至进入退出路径。切换数统计首次到达至最后一个工作进程进入退出路径期间不同 PID 之间的实际切换，含控制进程和 idle。时间单位为 QEMU 虚拟毫秒，表中取每组运行的均值。 [原始串口日志](evidence/2026-12-24-challenge1) · [分析脚本](tests/challenge1/analyze.py) · [逐任务数据](evidence/2026-12-24-challenge1/per_task.csv) · [汇总 CSV](evidence/2026-12-24-challenge1/summary.csv)
+
+| 场景 | 策略 | 平均响应（ms） | 平均等待（ms） | 平均周转（ms） | 切换次数 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 同时到达 | FCFS | 65.78 | 65.78 | 105.80 | 4 |
+| 同时到达 | RR | 57.88 | 83.26 | 123.28 | 5 |
+| 同时到达 | Stride | 57.88 | 83.26 | 123.29 | 7 |
+| 同时到达 | SJF | 45.76 | 45.76 | 85.78 | 5 |
+| 错峰到达 | FCFS | 45.78 | 45.78 | 83.31 | 4 |
+| 错峰到达 | RR | 30.51 | 43.26 | 80.78 | 5 |
+| 错峰到达 | Stride | 22.88 | 40.76 | 78.28 | 7 |
+| 错峰到达 | SJF | 43.28 | 43.28 | 80.81 | 4 |
+| 长短混合 | FCFS | 100.80 | 100.80 | 145.82 | 4 |
+| 长短混合 | RR | 47.88 | 63.25 | 108.28 | 7 |
+| 长短混合 | Stride | 47.88 | 63.26 | 108.28 | 7 |
+| 长短混合 | SJF | 23.25 | 23.25 | 68.27 | 5 |
+| 阻塞唤醒 | FCFS | 27.53 | 47.92 | 222.91 | 12 |
+| 阻塞唤醒 | RR | 27.53 | 50.42 | 225.41 | 14 |
+| 阻塞唤醒 | Stride | 27.53 | 55.42 | 230.41 | 15 |
+| 阻塞唤醒 | SJF | 15.02 | 22.65 | 197.65 | 13 |
+
+长短混合时，FCFS 先运行 12 单位的长任务，后面的短任务要等待它完成。SJF 优先执行已就绪的短任务，平均等待从 FCFS 的 100.80 ms 降至 23.25 ms。错峰时长任务先获得 CPU，非抢占 SJF 要等它结束或让出，RR 和 Stride 的时间片能更早给迟到的任务运行机会。FCFS 适合长度接近、希望减少切换的任务。SJF 适合有可靠长度信息且重视平均等待的批处理，短任务持续进入时长任务可能长期等待。RR 适合按时间片反复提供运行机会，Stride 可以按权重分配 CPU，本轮使用相同优先级，权重份额由模块三的测试单独验证。这里的时长和切换次数对应指定的单 hart 虚拟时钟与工作负载。 [每轮统计](evidence/2026-12-24-challenge1/per_run.csv)
+
+真实阻塞场景观测到切入 idle、定时唤醒和主动让出。分析器确认 FCFS/SJF 的正常进程切换对应退出、阻塞或主动让出。回调测试覆盖空队列、idle、重复入队、未知长度、等长 FIFO 及出队归属。全部 48 次运行的空闲页恢复到 31509，进程数恢复到 2。 [阻塞实测日志](evidence/2026-12-24-challenge1/sjf-blocking-1.log)
 
 ### Challenge 2　简化 CFS 调度算法
 
-**负责人** 李华濂（2412351）
+题目将 CFS 列为不计成绩的选做项。本次选做范围为 Challenge 1。
+
+---
 
 ## 五、测试与验证
 
 ### 5.1 复验命令
 
-在 Lab6 分支根目录运行以下命令。代码和报告分别位于 `code/` 和 `report/`。QEMU 退出按 `Ctrl+A`，松开后按 `X`。
+在 Lab6 分支根目录运行。进入 QEMU 后，按 `Ctrl+A`、松开后按 `X` 退出。
 
 ```bash
 conda activate os2026
 make -C code -j4 build-hello
 make -C code qemu
-python3 report/tests/stride/run.py
+make -C code -j4 SCHED=stride build-priority
+make -C code SCHED=stride qemu
+make -C code grade
+for policy in stride fcfs sjf; do
+  make -C code SCHED="$policy" grade || break
+done
 
+python3 report/tests/stride/run.py
+python3 report/tests/stride_accept/run.py
 LAB6_REPORT_RUN=$(mktemp -d /tmp/lab6-report-run.XXXXXX)
-python3 report/evidence/2026-12-12-rr-handoff/verify_rr.py --output "$LAB6_REPORT_RUN/log"
+python3 report/tests/challenge1/run.py --output "$LAB6_REPORT_RUN/data"
 ```
 
-独立脚本在临时源码副本中加入观测和工作负载。它链接正式 RR 源码和原包 RR 测试，只调用 RR 检查。单 hart QEMU 的受控时钟用于观测状态转移。 [独立验收脚本](evidence/2026-12-12-rr-handoff/verify_rr.py) · [源码摘要](evidence/2026-12-12-rr-handoff/run-02/source.sha256)
+早期 RR 独立验收的源文件清单对应成员 A 基线提交 `0397071`。当前版本的回归可使用正式评分、两套 Stride 主机测试和 Challenge 1 的 QEMU 脚本。 [早期 RR 验收记录](成员A独立验收与交接.md) · [当前比较脚本](tests/challenge1/README.md)
 
 ### 5.2 实际输出与现象
 
@@ -239,13 +332,13 @@ python3 report/evidence/2026-12-12-rr-handoff/verify_rr.py --output "$LAB6_REPOR
 | 定时器与调度点 | 空 `current` 的两次真实定时中断均计数，调度转发为 0。idle 的节拍置标志。普通内核线程耗尽余额后仍在原上下文，随后在显式调度点切换 |
 | SIE 和上下文切换 | 两个内核线程按 `A0 → B0 → A1 → B1` 运行，从切换恢复后 SIE 初值 0 和 1 各自保持 |
 | 用户态 RR 与回收 | 四个用户进程按 `4 → 5 → 6 → 7 → 4` 连续轮转两圈，相邻切换间隔 5 tick。最终空闲页数为 31544，进程数为 2，队列为空 |
-| Stride 算法主机模型 | 实际生产 Stride C 源码和斜堆在 `-O0/-O2` ASan/UBSan 下通过，覆盖回绕和1:3长期份额；不代表 RV64 内核运行 |
+| Stride 算法主机模型 | 实际生产 Stride C 源码和斜堆在 `-O0/-O2` ASan/UBSan 下通过，覆盖回绕和 1:3 长期份额 |
 
 最终验收记录的两圈切换点为 21、26、31、36 和 41、46、51、56 tick。日志中，这八次切换均有 `RR-TICK`、`RR-SAFE`、`RR-SELECT` 三条连续记录，分别对应标志置位、用户 Trap 尾部及选中后摘除。构建保留了原包 `testbss.c` 的数组越界警告。 [完整实测结果](evidence/2026-12-12-rr-handoff/run-02/result.json) · [串口日志](evidence/2026-12-12-rr-handoff/run-02/rr_a_workload-qemu.log)
 
 ### 5.3 测试截图
 
-**构建与正常运行。** 下图来自本次实时的 `make -j4 build-hello` 与 `make qemu`。 [构建原始输出](evidence/2026-12-12-publish/lab6-build.log) · [QEMU 原始输出](evidence/2026-12-12-publish/lab6-qemu.log)
+**构建与正常运行。** 下图来自前序基线的实时 `make -j4 build-hello` 和 `make qemu`。 [构建原始输出](evidence/2026-12-12-publish/lab6-build.log) · [QEMU 原始输出](evidence/2026-12-12-publish/lab6-qemu.log)
 
 ![实际构建输出](images/lab6-build.png)
 
@@ -255,11 +348,19 @@ python3 report/evidence/2026-12-12-rr-handoff/verify_rr.py --output "$LAB6_REPOR
 
 ![真实用户进程的 RR 调度记录](images/lab6-rr.png)
 
+**Stride 用户程序。** 下图记录 `SCHED=stride` 启动 `priority`、等待子进程及内存回收。 [实时日志](evidence/2026-12-24-final/lab6-final-stride.log)
+
+![Stride 用户态 priority 运行结果](images/lab6-final-stride.png)
+
 ### 5.4 完整 `make grade` 结果
 
-<!-- Stride 联调后填写正式成绩、原始输出和截图。 -->
+Challenge 1 完成后，正式源码以默认 RR、Stride、FCFS 和 SJF 分别执行 `make grade`，四次均为 **60/60**。原评分同时执行 RR/Stride 断言及 `priority` 生命周期检查。Challenge 1 的定量数据来自独立镜像。 [默认 RR](evidence/2026-12-24-challenge1/grade-rr.log) · [Stride](evidence/2026-12-24-challenge1/grade-stride.log) · [FCFS](evidence/2026-12-24-challenge1/grade-fcfs.log) · [SJF](evidence/2026-12-24-challenge1/grade-sjf.log)
 
-Stride 生产回调已实现，但 `sched_init()` 仍由公共绑定维护者保留默认 RR，QEMU/RISC-V 工具链当前不可用。本报告不声称双算法评分或 Stride 用户态比例已经在真实内核通过；集成后补录原始成绩、输出与截图。
+下图来自最终交付源码的一次独立构建，执行默认 `make grade`。 [实时评分输出](evidence/2026-12-24-final/lab6-final-grade.log)
+
+![最终 make grade 60 比 60](images/lab6-final-grade.png)
+
+---
 
 ## 六、实验总结与收获
 
@@ -268,8 +369,10 @@ Stride 生产回调已实现，但 `sched_init()` 仍由公共绑定维护者保
 - **状态与队列是两层信息。** `PROC_RUNNABLE` 同时包含正在执行和等待 CPU 的任务。把运行目标先从就绪队列摘除，能用 `rq`、链表和计数验证实际所有权。
 - **中断提供控制权，切换依赖合法入口。** 时钟节拍设置重调度标志，用户 Trap 尾部和显式调度点消费请求。调度器需要保留被切走进程的内核执行位置与现场，之后才能继续原调用。
 - **机制与策略可以独立验证。** 状态变更、队列操作的调用时机和 `proc_run()` 属于机制。选择队首、消耗余额和设置标志属于本次 RR 策略。退出回收和定时抢占的观测显示这两部分能协同工作。
-- **实验覆盖边界。** 当前仅在单 hart 验证，尚未覆盖多核并发、跨核迁移、实时调度和长期公平性，也没有测量实际系统的尾延迟。
+- **算法决定不同的等待和切换特性。** FCFS 维护到达顺序，SJF 利用长度信息降低混合负载的平均等待，RR 通过时间片提供响应机会，Stride 则按权重分配调度份额。
+
+**实验之外的 OS 知识点**包括多核负载均衡与迁移、实时调度的时限保证，以及通用系统中的 CPU burst 估计。当前数据来自单 hart、预设工作量和虚拟时钟。
 
 ### AI 协作开发的经验
 
-我先用源码确认队列和中断契约，再要求 AI 在题目标记处实现，重点检查队列归属与计数是否随同一操作更新。遇到启动故障时，分别保留原 loader 和当前 `-kernel` 的日志，以 OpenSBI 的入口地址和实际内核输出定位问题。验收时把只读分析、正式源码正常启动和带观测的独立镜像分开。尤其是查看时钟处理前后的现场，再对照用户 Trap 尾部与实际选择记录，才能判断重调度请求是否在正确的位置被处理。所有实测范围和原始提示词均可复查。 [实际提示词](prompt.md) · [独立验收与交接](成员A独立验收与交接.md)
+我先用源码确认队列和中断契约，再要求 AI 在题目标记处实现，重点检查队列归属与计数是否随同一操作更新。遇到启动故障时，分别保留原 loader 和当前 `-kernel` 的日志，以 OpenSBI 的入口地址和实际内核输出定位问题。验收时把只读分析、正式源码正常启动和带观测的独立镜像分开。尤其是查看时钟处理前后的现场，再对照用户 Trap 尾部与实际选择记录，才能判断重调度请求是否在正确的位置被处理。同样的方法也用于 Challenge 1。先约定提示值、同键顺序和允许切换的条件，再用队列事件与真实切换事件核查行为，避免把一次调度选择计作一次上下文切换。 [实际提示词](prompt.md) · [独立验收与交接](成员A独立验收与交接.md)

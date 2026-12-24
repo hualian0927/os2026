@@ -1,0 +1,9 @@
+make: Entering directory '/home/lhl/os2026-lab6/code'
+lab6 injection complete
+priority:                (2.1s)
+  -check result:                               -RR Scheduler:                             OK
+  -Stride Scheduler:                         OK
+OK
+  -check output:                             OK
+Total Score: 60/60
+make: Leaving directory '/home/lhl/os2026-lab6/code'

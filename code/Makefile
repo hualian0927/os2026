@@ -63,6 +63,16 @@ TOUCH	:= touch -c
 OBJDIR	:= obj
 BINDIR	:= bin
 
+SCHED ?= rr
+SCHED_CLASS_rr     := default_sched_class
+SCHED_CLASS_stride := stride_sched_class
+SCHED_CLASS_fcfs   := fcfs_sched_class
+SCHED_CLASS_sjf    := sjf_sched_class
+ifeq ($(SCHED_CLASS_$(SCHED)),)
+$(error Unknown scheduler '$(SCHED)'. Choose rr, stride, fcfs or sjf)
+endif
+SCHED_CONFIG := $(OBJDIR)/lab6_sched_config.h
+
 ALLOBJS	:=
 ALLDEPS	:=
 TARGETS	:=
@@ -160,9 +170,16 @@ KSRCDIR		+= kern/init \
 			   kern/schedule \
 			   kern/syscall
 
-KCFLAGS		+= $(addprefix -I,$(KINCLUDE))
+KCFLAGS		+= $(addprefix -I,$(KINCLUDE)) -I$(OBJDIR)
 
 $(call add_files_cc,$(call listf_cc,$(KSRCDIR)),kernel,$(KCFLAGS))
+
+$(call toobj,kern/schedule/sched.c) $(call todep,kern/schedule/sched.c): $(SCHED_CONFIG)
+
+.PHONY: force-sched-config
+$(SCHED_CONFIG): force-sched-config | $(OBJDIR)/
+	$(V)printf '#define LAB6_SCHED_CLASS %s\n' '$(SCHED_CLASS_$(SCHED))' > $@.tmp
+	$(V)if cmp -s $@.tmp $@; then $(RM) $@.tmp; else $(MV) $@.tmp $@; fi
 
 KOBJS	= $(call read_packet,kernel libs)
 
@@ -256,16 +273,24 @@ TOUCH_FILES		:= kern/process/proc.c
 
 MAKEOPTS		:= --quiet --no-print-directory
 
-GRADE_TMP	:= /tmp/lab6_grade
+GRADE_TMP	?=
 
 grade:
-	$(V)$(MAKE) $(MAKEOPTS) clean
-	$(V)$(RM) -rf $(GRADE_TMP)
-	$(V)$(MKDIR) $(GRADE_TMP)
-	$(V)tar -C . --exclude=.git --exclude=.vscode --exclude=vcs -cf - . | tar -C $(GRADE_TMP) -xf -
-	$(V)python3 tools/inject.py $(GRADE_TMP)
-	$(V)cd $(GRADE_TMP) && $(SH) tools/grade.sh
-	$(V)$(RM) -rf $(GRADE_TMP)
+	$(V)set -eu; \
+	if [ -n "$(GRADE_TMP)" ]; then \
+	    grade_dir="$(abspath $(GRADE_TMP))"; \
+	    mkdir -- "$$grade_dir"; \
+	else \
+	    grade_dir=$$(mktemp -d "$${TMPDIR:-/tmp}/lab6-grade.XXXXXX"); \
+	fi; \
+	trap 'if [ $$? -eq 0 ]; then $(RM) -r -- "$$grade_dir"; \
+	      else printf "Grading files retained at %s\n" "$$grade_dir" >&2; fi' EXIT; \
+	trap 'exit 1' HUP INT TERM; \
+	tar -C . --exclude=.git --exclude=.vscode --exclude=vcs \
+	    --exclude='./obj' --exclude='./bin' -cf - . | \
+	    tar -C "$$grade_dir" -xf -; \
+	python3 tools/inject.py "$$grade_dir"; \
+	cd "$$grade_dir" && $(SH) tools/grade.sh
 
 touch:
 	$(V)$(foreach f,$(TOUCH_FILES),$(TOUCH) $(f))

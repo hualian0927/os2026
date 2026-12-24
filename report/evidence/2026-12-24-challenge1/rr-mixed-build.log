@@ -1,0 +1,3 @@
+$ make -j4 build-ch1_mixed SCHED=rr
++ cc kern/process/proc.c
++ ld bin/kernel

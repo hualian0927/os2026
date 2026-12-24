@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <assert.h>
 #include <default_sched.h>
+#include <lab6_sched_config.h>
 
 // the list of timer
 static list_entry_t timer_list;
@@ -52,7 +53,7 @@ void sched_init(void)
 {
     list_init(&timer_list);
 
-    sched_class = &default_sched_class;
+    sched_class = &LAB6_SCHED_CLASS;
 
     rq = &__rq;
     rq->max_time_slice = MAX_TIME_SLICE;
